@@ -1,72 +1,105 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "family-budget.expenses.v1";
-  const CATEGORIES = ["Кредиты", "Комуслуги", "Сбережения", "Досуг детей", "Авто", "Продукты", "Развлечения", "Другое"];
-  const CATEGORY_MARKS = ["Кр", "Ку", "Сб", "Дд", "Ав", "Пр", "Ра", "Др"];
-  const form = document.getElementById("expense-form");
-  const amountInput = document.getElementById("amount");
-  const categoryInput = document.getElementById("category");
-  const dateInput = document.getElementById("date");
-  const commentInput = document.getElementById("comment");
+  // Старое хранилище family-budget.expenses.v1 не читается и не изменяется.
+  const STORAGE_PREFIX = "family-budget.monthly.v1:";
+  const CATEGORIES = ["Несиелер", "Коммуналдық қызметтер", "Жинақтар", "Балалардың төлемдері", "Көлік шығыны", "Азық-түлік", "Ойын-сауық", "тойлар"];
+  const incomeInput = document.getElementById("income");
+  const rowsBody = document.getElementById("expense-rows");
   const storageError = document.getElementById("storage-error");
-  const status = document.getElementById("form-status");
-  const list = document.getElementById("expense-list");
-  const emptyState = document.getElementById("empty-state");
-  const moneyFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+  const monthNotice = document.getElementById("month-notice");
+  const saveStatus = document.getElementById("save-status");
+  const numberFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+  const percentFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
   const monthFormatter = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" });
-  let expenses = [];
+  const dirtyFields = new Set();
+  const rowFields = [];
+  let visibleMonth = currentMonth();
+  let budget = emptyBudget();
+  let loaded = false;
 
-  function localDate(date) {
-    return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  function currentMonth() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   }
 
-  function isValidDate(value) {
-    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-    const [year, month, day] = value.split("-").map(Number);
-    const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-    const monthDays = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    return year >= 1 && month >= 1 && month <= 12 && day >= 1 && day <= monthDays[month - 1];
+  function monthName(month) {
+    const [year, number] = month.split("-").map(Number);
+    const date = new Date(0);
+    date.setFullYear(year, number - 1, 15);
+    return monthFormatter.format(date);
+  }
+
+  function emptyBudget() {
+    return { income: null, rows: CATEGORIES.map(() => ({ amount: null, comment: "" })) };
+  }
+
+  function isAmount(value) {
+    return Number.isSafeInteger(value) && value >= 0;
   }
 
   function parseAmount(value) {
     const text = value.trim();
-    // Пробелы допустимы только между полными группами из трёх цифр.
     if (!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(text)) return null;
     const amount = Number(text.replace(/[ \u00a0\u202f]/g, ""));
-    return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
+    return isAmount(amount) ? amount : null;
   }
 
-  function formatMoney(amount) {
-    return `${moneyFormatter.format(amount).replace(/[\u00a0\u202f]/g, " ")} ₸`;
+  function formatNumber(value) {
+    return numberFormatter.format(value).replace(/[\u00a0\u202f]/g, " ");
   }
 
-  function totalOf(records) {
+  function totalExpenses(data) {
     let total = 0;
-    for (const record of records) {
-      if (record.amount > Number.MAX_SAFE_INTEGER - total) throw new Error("Сумма выходит за предел точности");
-      total += record.amount;
+    for (const row of data.rows) {
+      const amount = row.amount === null ? 0 : row.amount;
+      if (amount > Number.MAX_SAFE_INTEGER - total) throw new Error("Сумма выходит за предел точности");
+      total += amount;
     }
     return total;
   }
 
-  function readExpenses() {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === null) return [];
-    const records = JSON.parse(stored);
-    if (!Array.isArray(records) || !records.every(record =>
-      record !== null && typeof record === "object" &&
-      Number.isSafeInteger(record.amount) && record.amount > 0 &&
-      CATEGORIES.includes(record.category) && isValidDate(record.date) &&
-      typeof record.comment === "string"
-    )) throw new Error("Некорректные сохранённые данные");
-    totalOf(records);
-    return records;
+  function readBudget(month) {
+    const stored = localStorage.getItem(STORAGE_PREFIX + month);
+    if (stored === null) return emptyBudget();
+    const data = JSON.parse(stored);
+    if (data === null || typeof data !== "object" || Array.isArray(data) ||
+      !(data.income === null || isAmount(data.income)) ||
+      !Array.isArray(data.rows) || data.rows.length !== CATEGORIES.length ||
+      !data.rows.every(row => row !== null && typeof row === "object" &&
+        (row.amount === null || isAmount(row.amount)) && typeof row.comment === "string" &&
+        (row.amount !== null || row.comment === ""))) {
+      throw new Error("Некорректные сохранённые данные");
+    }
+    totalExpenses(data);
+    return data;
+  }
+
+  function setFieldError(field, message) {
+    const error = document.getElementById(`${field.id}-error`);
+    error.textContent = message;
+    error.hidden = !message;
+    if (message) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
+  }
+
+  function updateSaveStatus(saved = false) {
+    if (!storageError.hidden) {
+      saveStatus.dataset.state = "error";
+      saveStatus.textContent = "Изменения не сохранены";
+    } else if (dirtyFields.size) {
+      saveStatus.dataset.state = "pending";
+      saveStatus.textContent = "Есть несохранённые изменения";
+    } else {
+      saveStatus.dataset.state = saved ? "saved" : "idle";
+      saveStatus.textContent = saved ? "Изменения сохранены" : "Сохранение при переходе к другому полю";
+    }
   }
 
   function showStorageError(message) {
     storageError.textContent = message;
     storageError.hidden = false;
+    updateSaveStatus();
   }
 
   function clearStorageError() {
@@ -74,136 +107,239 @@
     storageError.hidden = true;
   }
 
-  function setFieldError(input, message) {
-    const error = document.getElementById(`${input.id}-error`);
-    error.textContent = message;
-    error.hidden = !message;
-    if (message) input.setAttribute("aria-invalid", "true");
-    else input.removeAttribute("aria-invalid");
+  function resizeComment(field) {
+    field.style.height = "auto";
+    field.style.height = `${Math.max(48, field.scrollHeight + 2)}px`;
   }
 
-  function renderSummary() {
-    const now = new Date();
-    const month = localDate(now).slice(0, 7);
-    document.getElementById("month-label").textContent = monthFormatter.format(now);
-    document.getElementById("month-total").textContent = formatMoney(totalOf(expenses.filter(record => record.date.slice(0, 7) === month)));
-  }
-
-  function renderExpenses() {
-    const fragment = document.createDocumentFragment();
-    for (const expense of expenses) {
-      const item = document.createElement("li");
-      item.className = "expense-item";
-
-      const categoryIndex = CATEGORIES.indexOf(expense.category);
-      const icon = document.createElement("span");
-      icon.className = "expense-icon";
-      icon.dataset.category = String(categoryIndex);
-      icon.setAttribute("aria-hidden", "true");
-      icon.textContent = CATEGORY_MARKS[categoryIndex];
-
-      const details = document.createElement("div");
-      details.className = "expense-details";
-      const category = document.createElement("p");
-      category.className = "expense-category";
-      category.textContent = expense.category;
-      const date = document.createElement("time");
-      date.className = "expense-date";
-      date.dateTime = expense.date;
-      date.textContent = expense.date.split("-").reverse().join(".");
-      details.append(category, date);
-      if (expense.comment) {
-        const comment = document.createElement("p");
-        comment.className = "expense-comment";
-        comment.textContent = expense.comment;
-        details.append(comment);
-      }
-
-      const amount = document.createElement("p");
-      amount.className = "expense-amount money";
-      amount.textContent = formatMoney(expense.amount);
-      item.append(icon, details, amount);
-      fragment.append(item);
-    }
-    list.replaceChildren(fragment);
-    list.hidden = expenses.length === 0;
-    emptyState.hidden = expenses.length !== 0;
-    renderSummary();
-  }
-
-  function refreshExpenses() {
-    try {
-      expenses = readExpenses();
-      clearStorageError();
-      renderExpenses();
-    } catch {
-      showStorageError("Не удалось прочитать сохранённые траты. Проверьте, разрешено ли хранение данных в браузере, и обновите страницу. Сохранённые данные не изменены.");
-    }
-  }
-
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    status.textContent = "";
-    const amount = parseAmount(amountInput.value);
-    setFieldError(amountInput, amount === null ? "Введите целую сумму от 1 до 9 007 199 254 740 991 ₸. Например, 5 000." : "");
-    setFieldError(categoryInput, CATEGORIES.includes(categoryInput.value) ? "" : "Выберите категорию из списка.");
-    setFieldError(dateInput, isValidDate(dateInput.value) ? "" : "Укажите корректную дату.");
-    const invalidInput = form.querySelector('[aria-invalid="true"]');
-    if (invalidInput) {
-      invalidInput.focus();
-      return;
-    }
-
-    let savedExpenses;
-    try {
-      // Повторное чтение сохраняет записи, добавленные в другой вкладке.
-      savedExpenses = readExpenses();
-    } catch {
-      showStorageError("Не удалось прочитать сохранённые траты. Проверьте настройки хранения данных и обновите страницу. Введённые данные остались в форме.");
-      return;
-    }
-    if (amount > Number.MAX_SAFE_INTEGER - totalOf(savedExpenses)) {
-      setFieldError(amountInput, "Общая сумма слишком велика для точного расчёта. Укажите меньшую сумму.");
-      amountInput.focus();
-      return;
-    }
-
-    const expense = { amount, category: categoryInput.value, date: dateInput.value, comment: commentInput.value.trim() };
-    const updatedExpenses = [expense, ...savedExpenses];
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedExpenses));
-    } catch {
-      showStorageError("Не удалось сохранить трату. Разрешите хранение данных в браузере или освободите место и попробуйте ещё раз. Введённые данные остались в форме.");
-      return;
-    }
-
-    expenses = updatedExpenses;
-    clearStorageError();
-    renderExpenses();
-    amountInput.value = "";
-    commentInput.value = "";
-    status.textContent = "Трата добавлена";
-    amountInput.focus();
-  });
-
-  for (const input of [amountInput, categoryInput, dateInput]) {
-    input.addEventListener("input", () => {
-      setFieldError(input, "");
-      status.textContent = "";
+  function renderTotals() {
+    const total = loaded ? totalExpenses(budget) : 0;
+    document.getElementById("month-total").textContent = loaded ? `${formatNumber(total)} ₸` : "—";
+    rowFields.forEach((fields, index) => {
+      const amount = budget.rows[index].amount || 0;
+      fields.share.textContent = loaded ? `${percentFormatter.format(total === 0 ? 0 : amount / total * 100)} %` : "—";
     });
   }
-  commentInput.addEventListener("input", () => { status.textContent = ""; });
-  window.addEventListener("storage", event => {
-    if (event.key === STORAGE_KEY || event.key === null) refreshExpenses();
-  });
-  // Таймер и возврат во вкладку учитывают смену месяца без перезагрузки.
-  window.setInterval(renderSummary, 30000);
-  window.addEventListener("focus", renderSummary);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) renderSummary();
-  });
 
-  dateInput.value = localDate(new Date());
-  renderSummary();
-  refreshExpenses();
+  function paintFields() {
+    incomeInput.value = budget.income === null ? "" : formatNumber(budget.income);
+    setFieldError(incomeInput, "");
+    rowFields.forEach((fields, index) => {
+      const row = budget.rows[index];
+      fields.amount.value = row.amount === null ? "" : formatNumber(row.amount);
+      fields.comment.value = row.comment;
+      setFieldError(fields.amount, "");
+      setFieldError(fields.comment, "");
+      resizeComment(fields.comment);
+    });
+    document.getElementById("month-label").textContent = monthName(visibleMonth);
+    document.getElementById("month-label").dataset.month = visibleMonth;
+    renderTotals();
+  }
+
+  function loadMonth(month) {
+    visibleMonth = month;
+    try {
+      budget = readBudget(month);
+      loaded = true;
+      clearStorageError();
+    } catch {
+      budget = emptyBudget();
+      loaded = false;
+      showStorageError("Не удалось прочитать таблицу. Проверьте настройки хранения данных в браузере и обновите страницу. Сохранённые данные не изменены.");
+    }
+    paintFields();
+    monthNotice.hidden = true;
+    updateSaveStatus();
+  }
+
+  function checkMonth() {
+    const month = currentMonth();
+    if (month === visibleMonth) {
+      monthNotice.hidden = true;
+      return;
+    }
+    const editing = document.activeElement && document.activeElement.matches("[data-budget-field]");
+    if (dirtyFields.size || editing) {
+      monthNotice.textContent = `Наступил новый месяц. Завершите ввод за ${monthName(visibleMonth)} — затем откроется новая таблица. Начатые изменения относятся к прежнему месяцу.`;
+      monthNotice.hidden = false;
+      return;
+    }
+    loadMonth(month);
+  }
+
+  function commitField(field) {
+    if (!dirtyFields.has(field)) return;
+    let latest;
+    try {
+      // Читаем месяц заново, чтобы не затереть правки других строк из другой вкладки.
+      latest = readBudget(visibleMonth);
+    } catch {
+      showStorageError("Не удалось прочитать таблицу. Проверьте настройки хранения данных и повторите ввод. Введённые данные остались в полях.");
+      return;
+    }
+
+    const kind = field.dataset.budgetField;
+    const index = Number(field.dataset.row);
+    const amountField = kind === "income" ? incomeInput : rowFields[index].amount;
+    const amount = parseAmount(amountField.value);
+    if (amount === null) {
+      setFieldError(amountField, "Введите целую сумму от 0 до 9 007 199 254 740 991 ₸. Например, 5 000. Чтобы убрать сумму, укажите 0.");
+      if (kind === "comment") setFieldError(field, "Сначала укажите корректную сумму этой строки; можно 0.");
+      updateSaveStatus();
+      return;
+    }
+
+    if (kind === "income") latest.income = amount;
+    else {
+      latest.rows[index] = { amount, comment: rowFields[index].comment.value.trim() };
+      try {
+        totalExpenses(latest);
+      } catch {
+        setFieldError(amountField, "Общий итог слишком велик для точного расчёта. Укажите меньшую сумму.");
+        updateSaveStatus();
+        return;
+      }
+    }
+
+    try {
+      localStorage.setItem(STORAGE_PREFIX + visibleMonth, JSON.stringify(latest));
+    } catch {
+      showStorageError("Не удалось сохранить изменения. Разрешите хранение данных в браузере или освободите место. Ввод остался в полях: исправьте настройку и снова измените поле, чтобы повторить сохранение.");
+      return;
+    }
+
+    budget = latest;
+    loaded = true;
+    clearStorageError();
+    if (kind === "income") {
+      incomeInput.value = formatNumber(amount);
+      dirtyFields.delete(incomeInput);
+      setFieldError(incomeInput, "");
+    } else {
+      const fields = rowFields[index];
+      fields.amount.value = formatNumber(amount);
+      fields.comment.value = latest.rows[index].comment;
+      for (const input of [fields.amount, fields.comment]) {
+        dirtyFields.delete(input);
+        setFieldError(input, "");
+      }
+      resizeComment(fields.comment);
+    }
+    renderTotals();
+    updateSaveStatus(true);
+  }
+
+  function bindField(field) {
+    field.addEventListener("focus", () => {
+      // Переход в следующее поле после сохранения может открыть уже новый месяц.
+      if (!dirtyFields.size && currentMonth() !== visibleMonth) loadMonth(currentMonth());
+    });
+    field.addEventListener("input", () => {
+      dirtyFields.add(field);
+      setFieldError(field, "");
+      if (field.tagName === "TEXTAREA") resizeComment(field);
+      updateSaveStatus();
+    });
+    field.addEventListener("change", () => commitField(field));
+    field.addEventListener("blur", () => {
+      commitField(field);
+      queueMicrotask(checkMonth);
+    });
+    if (field.tagName === "INPUT") {
+      field.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          field.blur();
+        }
+      });
+    }
+  }
+
+  function createRows() {
+    CATEGORIES.forEach((category, index) => {
+      const row = document.createElement("tr");
+      const categoryCell = document.createElement("th");
+      categoryCell.scope = "row";
+      categoryCell.className = "category-cell";
+      const label = document.createElement("div");
+      label.className = "category-label";
+      const number = document.createElement("span");
+      number.className = "row-number";
+      number.setAttribute("aria-hidden", "true");
+      number.textContent = String(index + 1).padStart(2, "0");
+      const name = document.createElement("span");
+      name.id = `category-${index}`;
+      name.className = "category-name";
+      name.lang = "kk";
+      name.textContent = category;
+      label.append(number, name);
+      categoryCell.append(label);
+
+      const amountCell = document.createElement("td");
+      const moneyField = document.createElement("div");
+      moneyField.className = "money-field";
+      const amount = document.createElement("input");
+      amount.id = `amount-${index}`;
+      amount.type = "text";
+      amount.inputMode = "numeric";
+      amount.autocomplete = "off";
+      amount.placeholder = "Не указана";
+      amount.dataset.budgetField = "amount";
+      amount.dataset.row = String(index);
+      amount.setAttribute("aria-labelledby", `${name.id} amount-heading`);
+      amount.setAttribute("aria-describedby", `${amount.id}-error`);
+      const currency = document.createElement("span");
+      currency.className = "currency";
+      currency.setAttribute("aria-hidden", "true");
+      currency.textContent = "₸";
+      moneyField.append(amount, currency);
+      const amountError = document.createElement("p");
+      amountError.id = `${amount.id}-error`;
+      amountError.className = "field-error";
+      amountError.hidden = true;
+      amountCell.append(moneyField, amountError);
+
+      const commentCell = document.createElement("td");
+      const comment = document.createElement("textarea");
+      comment.id = `comment-${index}`;
+      comment.rows = 1;
+      comment.placeholder = "Необязательно";
+      comment.dataset.budgetField = "comment";
+      comment.dataset.row = String(index);
+      comment.setAttribute("aria-labelledby", `${name.id} comment-heading`);
+      comment.setAttribute("aria-describedby", `${comment.id}-error`);
+      const commentError = document.createElement("p");
+      commentError.id = `${comment.id}-error`;
+      commentError.className = "field-error";
+      commentError.hidden = true;
+      commentCell.append(comment, commentError);
+
+      const shareCell = document.createElement("td");
+      shareCell.className = "share-cell";
+      const share = document.createElement("output");
+      share.id = `share-${index}`;
+      share.className = "share";
+      share.setAttribute("aria-labelledby", `${name.id} share-heading`);
+      share.textContent = "0 %";
+      shareCell.append(share);
+      row.append(categoryCell, amountCell, commentCell, shareCell);
+      rowsBody.append(row);
+      rowFields.push({ amount, comment, share });
+      bindField(amount);
+      bindField(comment);
+    });
+  }
+
+  createRows();
+  bindField(incomeInput);
+  loadMonth(visibleMonth);
+  window.setInterval(checkMonth, 30000);
+  window.addEventListener("focus", checkMonth);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkMonth();
+  });
+  window.addEventListener("storage", event => {
+    if ((event.key === STORAGE_PREFIX + visibleMonth || event.key === null) && !dirtyFields.size) loadMonth(visibleMonth);
+  });
 })();

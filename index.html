@@ -12,78 +12,69 @@
 <body>
   <main class="page">
     <header class="page-header">
-      <div class="intro">
+      <div>
+        <p class="eyebrow">План на месяц</p>
         <h1 lang="kk">Отбасылық бюджет</h1>
         <p class="intro-text" lang="kk">Ай сайынғы шығындар мен кірістерді жоспарлау мен қадағалау</p>
       </div>
-      <section class="summary" aria-labelledby="summary-title">
-        <h2 id="summary-title" lang="kk">Ағымдағы айдағы жиынтық</h2>
-        <p id="month-label" class="month-label"></p>
-        <p id="month-total" class="summary-total money" aria-live="polite" aria-atomic="true">0 ₸</p>
-      </section>
+      <p id="month-label" class="month-tag"></p>
     </header>
 
-    <p id="storage-error" class="storage-error" role="alert" hidden></p>
+    <p id="storage-error" class="notice storage-error" role="alert" hidden></p>
+    <p id="month-notice" class="notice month-notice" role="status" hidden></p>
 
-    <section class="panel form-panel" aria-labelledby="form-title">
-      <div class="section-heading">
-        <span class="heading-mark" aria-hidden="true">+</span>
-        <h2 id="form-title">Добавить трату</h2>
-      </div>
-      <form id="expense-form" novalidate>
-        <div class="form-grid">
-          <div class="field">
-            <label for="amount">Сумма, ₸</label>
-            <input id="amount" name="amount" type="text" inputmode="numeric" placeholder="Например, 5 000" required aria-describedby="amount-error">
-            <p id="amount-error" class="field-error" hidden></p>
-          </div>
-          <div class="field">
-            <label for="category">Категория</label>
-            <select id="category" name="category" required aria-describedby="category-error">
-              <option>Кредиты</option>
-              <option>Комуслуги</option>
-              <option>Сбережения</option>
-              <option>Досуг детей</option>
-              <option>Авто</option>
-              <option>Продукты</option>
-              <option>Развлечения</option>
-              <option>Другое</option>
-            </select>
-            <p id="category-error" class="field-error" hidden></p>
-          </div>
-          <div class="field">
-            <label for="date">Дата</label>
-            <input id="date" name="date" type="date" min="0001-01-01" max="9999-12-31" required aria-describedby="date-error">
-            <p id="date-error" class="field-error" hidden></p>
-          </div>
-          <div class="field">
-            <label for="comment">Комментарий <span class="optional">необязательно</span></label>
-            <input id="comment" name="comment" type="text" placeholder="На что потратили?">
-          </div>
+    <div class="overview">
+      <section class="panel income-panel" aria-labelledby="income-label">
+        <div>
+          <label id="income-label" for="income" lang="kk">Осы айдағы табыс</label>
+          <p id="income-hint" class="muted">Доход за месяц, в тенге</p>
         </div>
-        <div class="form-footer">
-          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
-          <button type="submit"><span aria-hidden="true">+</span> Добавить</button>
+        <div class="income-field">
+          <div class="money-field">
+            <input id="income" data-budget-field="income" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 150 000" aria-describedby="income-hint income-error">
+            <span class="currency" aria-hidden="true">₸</span>
+          </div>
+          <p id="income-error" class="field-error" hidden></p>
         </div>
-      </form>
-    </section>
+      </section>
+      <section class="summary" aria-labelledby="summary-title">
+        <h2 id="summary-title" lang="kk">Ағымдағы айдағы жиынтық</h2>
+        <p id="month-total" class="summary-total money" aria-live="polite" aria-atomic="true">0 ₸</p>
+        <p class="summary-hint">Расходы по всем статьям</p>
+      </section>
+    </div>
 
-    <section class="history" aria-labelledby="history-title">
-      <div class="history-heading">
-        <h2 id="history-title">История трат</h2>
-        <span class="history-hint">Новые сверху</span>
-      </div>
-      <div class="panel history-panel">
-        <div id="empty-state" class="empty-state">
-          <span class="empty-icon" aria-hidden="true">₸</span>
-          <h3>Пока нет трат</h3>
-          <p>Добавьте первую — она появится здесь.</p>
+    <section class="panel table-panel" aria-labelledby="table-title">
+      <div class="table-heading">
+        <div>
+          <h2 id="table-title">Расходы за месяц</h2>
+          <p id="table-hint" class="muted">Введите сумму по каждой статье. Доля считается от всех расходов.</p>
         </div>
-        <ol id="expense-list" class="expense-list" aria-label="Сохранённые траты" hidden></ol>
+        <span class="row-count">8 статей</span>
+      </div>
+      <p id="table-scroll-hint" class="scroll-hint">Сдвиньте таблицу в сторону, чтобы увидеть все поля →</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-title" aria-describedby="table-scroll-hint">
+        <table>
+          <caption class="sr-only">Месячные расходы: статья, сумма в тенге, комментарий и доля в общей сумме расходов</caption>
+          <colgroup><col class="category-col"><col class="amount-col"><col class="comment-col"><col class="share-col"></colgroup>
+          <thead>
+            <tr>
+              <th id="category-heading" scope="col" lang="kk">Шығын</th>
+              <th id="amount-heading" scope="col" lang="kk">Суммасы</th>
+              <th id="comment-heading" scope="col">Комментарий</th>
+              <th id="share-heading" scope="col"><abbr title="Доля в общей сумме расходов">%</abbr></th>
+            </tr>
+          </thead>
+          <tbody id="expense-rows"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <p>Целые тенге · 0 — нет расходов · Проценты округлены</p>
+        <p id="save-status" role="status" aria-live="polite" data-state="idle">Сохранение при переходе к другому полю</p>
       </div>
     </section>
     <footer class="page-footer">Данные только в этом браузере · Без интернета</footer>
-    <noscript><p class="storage-error">Чтобы добавлять и просматривать траты, включите JavaScript в браузере.</p></noscript>
+    <noscript><p class="notice storage-error">Чтобы заполнять таблицу и просматривать сохранённые суммы, включите JavaScript в браузере.</p></noscript>
   </main>
 </body>
 </html>
