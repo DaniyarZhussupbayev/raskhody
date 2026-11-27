@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#234f42">
+  <title>Расходы семьи</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div class="intro">
+        <p class="eyebrow"><span class="brand-mark" aria-hidden="true">₸</span> Семейный бюджет</p>
+        <h1>Расходы семьи</h1>
+        <p class="intro-text">Повседневные траты — в одном месте.</p>
+      </div>
+      <section class="summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">Итого за текущий месяц</h2>
+        <p id="month-label" class="month-label"></p>
+        <p id="month-total" class="summary-total money" aria-live="polite" aria-atomic="true">0 ₸</p>
+      </section>
+    </header>
+
+    <p id="storage-error" class="storage-error" role="alert" hidden></p>
+
+    <section class="panel form-panel" aria-labelledby="form-title">
+      <div class="section-heading">
+        <span class="heading-mark" aria-hidden="true">+</span>
+        <h2 id="form-title">Добавить трату</h2>
+      </div>
+      <form id="expense-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="amount">Сумма, ₸</label>
+            <input id="amount" name="amount" type="text" inputmode="numeric" placeholder="Например, 5 000" required aria-describedby="amount-error">
+            <p id="amount-error" class="field-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="category">Категория</label>
+            <select id="category" name="category" required aria-describedby="category-error">
+              <option>Кредиты</option>
+              <option>Комуслуги</option>
+              <option>Сбережения</option>
+              <option>Досуг детей</option>
+              <option>Авто</option>
+              <option>Продукты</option>
+              <option>Развлечения</option>
+              <option>Другое</option>
+            </select>
+            <p id="category-error" class="field-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="date">Дата</label>
+            <input id="date" name="date" type="date" min="0001-01-01" max="9999-12-31" required aria-describedby="date-error">
+            <p id="date-error" class="field-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="comment">Комментарий <span class="optional">необязательно</span></label>
+            <input id="comment" name="comment" type="text" placeholder="На что потратили?">
+          </div>
+        </div>
+        <div class="form-footer">
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+          <button type="submit"><span aria-hidden="true">+</span> Добавить</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="history" aria-labelledby="history-title">
+      <div class="history-heading">
+        <h2 id="history-title">История трат</h2>
+        <span class="history-hint">Новые сверху</span>
+      </div>
+      <div class="panel history-panel">
+        <div id="empty-state" class="empty-state">
+          <span class="empty-icon" aria-hidden="true">₸</span>
+          <h3>Пока нет трат</h3>
+          <p>Добавьте первую — она появится здесь.</p>
+        </div>
+        <ol id="expense-list" class="expense-list" aria-label="Сохранённые траты" hidden></ol>
+      </div>
+    </section>
+    <footer class="page-footer">Данные только в этом браузере · Без интернета</footer>
+    <noscript><p class="storage-error">Чтобы добавлять и просматривать траты, включите JavaScript в браузере.</p></noscript>
+  </main>
+</body>
+</html>
