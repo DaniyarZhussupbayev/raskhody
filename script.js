@@ -12,6 +12,7 @@
   const storageError = document.getElementById("storage-error");
   const monthNotice = document.getElementById("month-notice");
   const saveStatus = document.getElementById("save-status");
+  const monthSelect = document.getElementById("month-label");
   const numberFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
   const percentFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
   const monthFormatter = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" });
@@ -20,6 +21,8 @@
   let visibleMonth = currentMonth();
   let budget = emptyBudget();
   let loaded = false;
+  let followsCurrentMonth = true;
+  let optionsYear = "";
 
   function currentMonth() {
     const now = new Date();
@@ -31,6 +34,32 @@
     const date = new Date(0);
     date.setFullYear(year, number - 1, 15);
     return monthFormatter.format(date);
+  }
+
+  function refreshMonthOptions() {
+    const year = currentMonth().slice(0, 4);
+    const months = new Set([visibleMonth]);
+    for (let number = 1; number <= 12; number++) months.add(`${year}-${String(number).padStart(2, "0")}`);
+    try {
+      for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (key && key.startsWith(STORAGE_PREFIX)) {
+          const month = key.slice(STORAGE_PREFIX.length);
+          if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) months.add(month);
+        }
+      }
+    } catch {
+      showStorageError("Не удалось прочитать список сохранённых месяцев. Проверьте настройки хранения данных в браузере. Месяцы текущего года доступны.");
+    }
+    const options = [...months].sort().map(month => {
+      const option = document.createElement("option");
+      option.value = month;
+      option.textContent = monthName(month);
+      return option;
+    });
+    monthSelect.replaceChildren(...options);
+    monthSelect.value = visibleMonth;
+    optionsYear = year;
   }
 
   function emptyBudget() {
@@ -132,6 +161,16 @@
       const amount = budget.rows[index].amount || 0;
       fields.share.textContent = loaded ? `${percentFormatter.format(total === 0 ? 0 : amount / total * 100)} %` : "—";
     });
+    const income = loaded ? totalIncome(budget) : 0;
+    const balance = income - total;
+    const maximum = Math.max(income, total);
+    document.getElementById("total-income").textContent = loaded ? `${formatNumber(income)} ₸` : "—";
+    document.getElementById("total-expenses").textContent = loaded ? `${formatNumber(total)} ₸` : "—";
+    document.getElementById("income-bar").style.width = `${maximum === 0 ? 0 : income / maximum * 100}%`;
+    document.getElementById("expenses-bar").style.width = `${maximum === 0 ? 0 : total / maximum * 100}%`;
+    document.getElementById("balance-label").textContent = !loaded || balance === 0 ? "Баланс" : balance > 0 ? "Остаток" : "Не хватает";
+    document.getElementById("balance-amount").textContent = loaded ? `${formatNumber(Math.abs(balance))} ₸` : "—";
+    document.getElementById("balance").dataset.state = !loaded ? "unavailable" : balance === 0 ? "balanced" : balance > 0 ? "surplus" : "deficit";
   }
 
   function paintFields() {
@@ -147,8 +186,8 @@
       setFieldError(fields.comment, "");
       resizeComment(fields.comment);
     });
-    document.getElementById("month-label").textContent = monthName(visibleMonth);
-    document.getElementById("month-label").dataset.month = visibleMonth;
+    monthSelect.value = visibleMonth;
+    monthSelect.dataset.month = visibleMonth;
     renderTotals();
   }
 
@@ -163,6 +202,7 @@
       loaded = false;
       showStorageError("Не удалось прочитать таблицу. Проверьте настройки хранения данных в браузере и обновите страницу. Сохранённые данные не изменены.");
     }
+    refreshMonthOptions();
     paintFields();
     monthNotice.hidden = true;
     updateSaveStatus();
@@ -170,17 +210,32 @@
 
   function checkMonth() {
     const month = currentMonth();
-    if (month === visibleMonth) {
-      monthNotice.hidden = true;
+    if (optionsYear !== month.slice(0, 4)) refreshMonthOptions();
+    if (!followsCurrentMonth || month === visibleMonth) {
+      if (!dirtyFields.size) monthNotice.hidden = true;
       return;
     }
-    const editing = document.activeElement && document.activeElement.matches("[data-budget-field]");
+    const editing = document.activeElement && (document.activeElement.matches("[data-budget-field]") || document.activeElement === monthSelect);
     if (dirtyFields.size || editing) {
       monthNotice.textContent = `Наступил новый месяц. Завершите ввод за ${monthName(visibleMonth)} — затем откроется новая таблица. Начатые изменения относятся к прежнему месяцу.`;
       monthNotice.hidden = false;
       return;
     }
     loadMonth(month);
+  }
+
+  function chooseMonth() {
+    const requested = monthSelect.value;
+    if (requested === visibleMonth) return;
+    for (const field of [...dirtyFields]) commitField(field);
+    if (dirtyFields.size) {
+      monthSelect.value = visibleMonth;
+      monthNotice.textContent = "Месяц не изменён. Исправьте неверный ввод или ошибку сохранения, затем выберите месяц ещё раз. Введённые данные остались на месте.";
+      monthNotice.hidden = false;
+      return;
+    }
+    followsCurrentMonth = false;
+    loadMonth(requested);
   }
 
   function commitField(field) {
@@ -257,7 +312,7 @@
   function bindField(field) {
     field.addEventListener("focus", () => {
       // Переход в следующее поле после сохранения может открыть уже новый месяц.
-      if (!dirtyFields.size && currentMonth() !== visibleMonth) loadMonth(currentMonth());
+      if (followsCurrentMonth && !dirtyFields.size && currentMonth() !== visibleMonth) loadMonth(currentMonth());
     });
     field.addEventListener("input", () => {
       dirtyFields.add(field);
@@ -268,7 +323,9 @@
     field.addEventListener("change", () => commitField(field));
     field.addEventListener("blur", () => {
       commitField(field);
-      queueMicrotask(checkMonth);
+      queueMicrotask(() => {
+        if (document.activeElement !== monthSelect) checkMonth();
+      });
     });
     if (field.tagName === "INPUT") {
       field.addEventListener("keydown", event => {
@@ -357,6 +414,7 @@
 
   createRows();
   Object.values(incomeInputs).forEach(bindField);
+  monthSelect.addEventListener("change", chooseMonth);
   loadMonth(visibleMonth);
   window.setInterval(checkMonth, 30000);
   window.addEventListener("focus", checkMonth);
@@ -364,6 +422,9 @@
     if (!document.hidden) checkMonth();
   });
   window.addEventListener("storage", event => {
-    if ((event.key === STORAGE_PREFIX + visibleMonth || event.key === null) && !dirtyFields.size) loadMonth(visibleMonth);
+    if (event.key === STORAGE_PREFIX + visibleMonth || event.key === null) {
+      if (!dirtyFields.size) loadMonth(visibleMonth);
+      else refreshMonthOptions();
+    } else if (event.key.startsWith(STORAGE_PREFIX)) refreshMonthOptions();
   });
 })();

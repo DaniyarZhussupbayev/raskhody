@@ -17,7 +17,10 @@
         <h1 lang="kk">Отбасылық бюджет</h1>
         <p class="intro-text" lang="kk">Ай сайынғы шығындар мен кірістерді жоспарлау мен қадағалау</p>
       </div>
-      <p id="month-label" class="month-tag"></p>
+      <div class="month-picker">
+        <label for="month-label">Месяц</label>
+        <select id="month-label" class="month-select"></select>
+      </div>
     </header>
 
     <p id="storage-error" class="notice storage-error" role="alert" hidden></p>
@@ -50,14 +53,41 @@
           <p id="additional-income-error" class="field-error" hidden></p>
         </div>
       </section>
-      <section class="summary" aria-labelledby="summary-title">
-        <h2 id="summary-title" lang="kk">Ағымдағы айдағы жиынтық</h2>
-        <p id="month-total" class="summary-total money" aria-live="polite" aria-atomic="true">0 ₸</p>
-        <p class="summary-hint">Расходы по всем статьям</p>
-      </section>
     </div>
 
+    <section class="panel comparison-panel" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Доходы и расходы</h2>
+      <p class="muted">Сравнение за выбранный месяц</p>
+      <div class="comparison-values" aria-live="polite" aria-atomic="true">
+        <div class="chart-row">
+          <div class="chart-label">
+            <span id="total-income-label">Доходы</span>
+            <output id="total-income" class="money" aria-labelledby="total-income-label">0 ₸</output>
+          </div>
+          <div class="bar-track" aria-hidden="true"><div id="income-bar" class="bar-fill income-bar"></div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-label">
+            <span id="total-expenses-label">Расходы</span>
+            <output id="total-expenses" class="money" aria-labelledby="total-expenses-label">0 ₸</output>
+          </div>
+          <div class="bar-track" aria-hidden="true"><div id="expenses-bar" class="bar-fill expenses-bar"></div></div>
+        </div>
+        <div id="balance" class="balance-line" data-state="balanced">
+          <span id="balance-label">Баланс</span>
+          <output id="balance-amount" class="money" aria-labelledby="balance-label">0 ₸</output>
+        </div>
+      </div>
+    </section>
+
     <section class="panel table-panel" aria-labelledby="table-title">
+      <section class="summary" aria-labelledby="summary-title">
+        <div>
+          <h2 id="summary-title" lang="kk">Ағымдағы айдағы жиынтық</h2>
+          <p class="summary-hint">Расходы по всем статьям</p>
+        </div>
+        <p id="month-total" class="summary-total money" aria-live="polite" aria-atomic="true">0 ₸</p>
+      </section>
       <div class="table-heading">
         <div>
           <h2 id="table-title">Расходы за месяц</h2>
