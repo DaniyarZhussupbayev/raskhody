@@ -13,6 +13,8 @@
   const monthNotice = document.getElementById("month-notice");
   const saveStatus = document.getElementById("save-status");
   const monthSelect = document.getElementById("month-label");
+  const pdfButton = document.getElementById("save-pdf");
+  const pdfError = document.getElementById("pdf-error");
   const numberFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
   const percentFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
   const monthFormatter = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" });
@@ -23,6 +25,7 @@
   let loaded = false;
   let followsCurrentMonth = true;
   let optionsYear = "";
+  let printing = false;
 
   function currentMonth() {
     const now = new Date();
@@ -209,13 +212,14 @@
   }
 
   function checkMonth() {
+    if (printing) return;
     const month = currentMonth();
     if (optionsYear !== month.slice(0, 4)) refreshMonthOptions();
     if (!followsCurrentMonth || month === visibleMonth) {
       if (!dirtyFields.size) monthNotice.hidden = true;
       return;
     }
-    const editing = document.activeElement && (document.activeElement.matches("[data-budget-field]") || document.activeElement === monthSelect);
+    const editing = document.activeElement && (document.activeElement.matches("[data-budget-field]") || document.activeElement === monthSelect || document.activeElement === pdfButton);
     if (dirtyFields.size || editing) {
       monthNotice.textContent = `Наступил новый месяц. Завершите ввод за ${monthName(visibleMonth)} — затем откроется новая таблица. Начатые изменения относятся к прежнему месяцу.`;
       monthNotice.hidden = false;
@@ -236,6 +240,49 @@
     }
     followsCurrentMonth = false;
     loadMonth(requested);
+  }
+
+  function updatePrintValues() {
+    const money = amount => amount === null ? "—" : `${formatNumber(amount)} ₸`;
+    document.getElementById("print-month").textContent = monthName(visibleMonth);
+    document.getElementById("print-income").textContent = money(budget.income);
+    document.getElementById("print-additional-income").textContent = money(budget.additionalIncome);
+    rowFields.forEach((fields, index) => {
+      fields.printAmount.textContent = money(budget.rows[index].amount);
+      fields.printComment.textContent = budget.rows[index].comment;
+    });
+  }
+
+  function savePdf() {
+    if (printing) return;
+    pdfError.hidden = true;
+    for (const field of [...dirtyFields]) commitField(field);
+    if (dirtyFields.size) {
+      pdfError.textContent = "PDF не открыт. Исправьте неверный ввод или ошибку сохранения и нажмите кнопку ещё раз. Введённые данные остались в полях.";
+      pdfError.hidden = false;
+      return;
+    }
+    try {
+      budget = readBudget(visibleMonth);
+      loaded = true;
+      clearStorageError();
+      paintFields();
+    } catch {
+      showStorageError("Не удалось прочитать таблицу для PDF. Проверьте настройки хранения данных и обновите страницу. Сохранённые данные не изменены.");
+      pdfError.textContent = "Не удалось подготовить PDF. Сначала устраните ошибку чтения таблицы.";
+      pdfError.hidden = false;
+      return;
+    }
+    updatePrintValues();
+    printing = true;
+    try {
+      window.print();
+    } catch {
+      pdfError.textContent = "Не удалось открыть окно печати. Попробуйте ещё раз в браузере с поддержкой печати.";
+      pdfError.hidden = false;
+    } finally {
+      printing = false;
+    }
   }
 
   function commitField(field) {
@@ -380,6 +427,9 @@
       amountError.className = "field-error";
       amountError.hidden = true;
       amountCell.append(moneyField, amountError);
+      const printAmount = document.createElement("p");
+      printAmount.className = "print-only print-value print-money";
+      amountCell.append(printAmount);
 
       const commentCell = document.createElement("td");
       const comment = document.createElement("textarea");
@@ -395,6 +445,9 @@
       commentError.className = "field-error";
       commentError.hidden = true;
       commentCell.append(comment, commentError);
+      const printComment = document.createElement("p");
+      printComment.className = "print-only print-value";
+      commentCell.append(printComment);
 
       const shareCell = document.createElement("td");
       shareCell.className = "share-cell";
@@ -406,7 +459,7 @@
       shareCell.append(share);
       row.append(categoryCell, amountCell, commentCell, shareCell);
       rowsBody.append(row);
-      rowFields.push({ amount, comment, share });
+      rowFields.push({ amount, comment, share, printAmount, printComment });
       bindField(amount);
       bindField(comment);
     });
@@ -415,6 +468,8 @@
   createRows();
   Object.values(incomeInputs).forEach(bindField);
   monthSelect.addEventListener("change", chooseMonth);
+  pdfButton.addEventListener("click", savePdf);
+  window.addEventListener("beforeprint", updatePrintValues);
   loadMonth(visibleMonth);
   window.setInterval(checkMonth, 30000);
   window.addEventListener("focus", checkMonth);
@@ -422,6 +477,7 @@
     if (!document.hidden) checkMonth();
   });
   window.addEventListener("storage", event => {
+    if (printing) return;
     if (event.key === STORAGE_PREFIX + visibleMonth || event.key === null) {
       if (!dirtyFields.size) loadMonth(visibleMonth);
       else refreshMonthOptions();

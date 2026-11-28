@@ -16,6 +16,7 @@
 [hidden] { display: none !important; }
 body { display: flow-root; min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 12% 0, #28423930, transparent 55%); }
 input, textarea, select { font: inherit; }
+.print-only { display: none; }
 .page { width: min(100% - 64px, 1120px); margin: 48px auto 24px; }
 .page-header { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-bottom: 32px; }
 .eyebrow { margin: 0 0 12px; color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: .06em; }
@@ -92,6 +93,10 @@ tbody tr:focus-within { background: #b5e9c904; }
 #save-status[data-state="pending"] { color: #e6c38f; }
 #save-status[data-state="error"] { color: var(--error); }
 .page-footer { padding: 24px 0 4px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.pdf-export { display: grid; justify-items: center; gap: 12px; margin-top: 24px; text-align: center; }
+.pdf-export button { min-width: 44px; min-height: 48px; max-width: 100%; padding: 12px 24px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: #142b20; font: inherit; font-weight: 600; cursor: pointer; }
+.pdf-export button:hover { background: #cdf4dc; }
+.pdf-export button:focus-visible { outline: 3px solid #b5e9c980; outline-offset: 4px; }
 .notice { margin: 0 0 20px; padding: 14px 16px; border: 1px solid; border-radius: 10px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .storage-error { color: var(--error); border-color: #a47468; background: #3b2927; }
 .month-notice { color: #edd0a5; border-color: #8b7858; background: #342e23; }
@@ -119,4 +124,60 @@ tbody tr:focus-within { background: #b5e9c904; }
 @media (max-width: 400px) {
   .row-count { display: none; }
   .page-footer { font-size: 11px; }
+}
+
+@page { size: A4; margin: 12mm; }
+
+@media print {
+  :root { color-scheme: light; color: #18202a; background: #fff; --muted: #47515d; --border: #bac2cb; }
+  body { display: block; min-height: 0; background: #fff; color: #18202a; font-family: Arial, sans-serif; font-size: 9pt; line-height: 1.4; }
+  .page { width: auto; margin: 0; }
+  .print-only { display: block; }
+  input, textarea, select, .money-field, .field-error, .notice, .pdf-export, .table-footer, .scroll-hint, .eyebrow, .income-panel .muted, .month-picker label, .row-count, .page-footer, #table-hint, noscript { display: none !important; }
+  .page-header { flex-direction: row; align-items: flex-start; gap: 12pt; margin-bottom: 12pt; }
+  h1 { font-size: 22pt; }
+  h2 { margin-bottom: 4pt; font-size: 12pt; }
+  .intro-text { max-width: 115mm; margin-top: 4pt; font-size: 9pt; line-height: 1.4; }
+  #print-month { margin: 4pt 0 0; font-size: 11pt; font-weight: 600; }
+  .panel { border: 1px solid #bac2cb; border-radius: 5pt; background: #fff; box-shadow: none; break-inside: avoid; }
+  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10pt; margin-bottom: 12pt; }
+  .income-panel { gap: 4pt; padding: 10pt 12pt; }
+  .income-panel label { margin-bottom: 0; font-size: 10pt; }
+  .income-field { width: auto; }
+  .print-value { margin: 0; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .income-panel .print-value { font-size: 14pt; font-weight: 600; }
+  .comparison-panel { margin-bottom: 12pt; padding: 10pt 12pt; }
+  .muted { color: #47515d; font-size: 8pt; }
+  .comparison-values { gap: 10pt; margin-top: 12pt; }
+  .chart-label { gap: 4pt 10pt; margin-bottom: 5pt; color: #18202a; font-size: 9pt; }
+  .chart-label output { font-size: 11pt; }
+  .bar-track { height: 9pt; border: 0.5pt solid #bac2cb; background: #edf0f3; print-color-adjust: exact; }
+  .income-bar { background: #536c5d; print-color-adjust: exact; }
+  .expenses-bar { background: #929ca7; print-color-adjust: exact; }
+  .balance-line { gap: 4pt 10pt; padding-top: 10pt; color: #18202a !important; font-size: 10pt; }
+  .balance-line output { font-size: 13pt; }
+  .table-panel { overflow: visible; break-inside: auto; }
+  .summary { display: flex; justify-content: space-between; gap: 12pt; padding: 10pt 12pt; border-color: #bac2cb; background: #fff; }
+  .summary h2 { color: #18202a; font-size: 10pt; }
+  .summary-total { color: #18202a; font-size: 16pt; }
+  .summary-hint { margin-top: 3pt; color: #47515d; font-size: 8pt; }
+  .table-heading { padding: 10pt 8pt 8pt; }
+  .table-scroll { max-width: none; overflow: visible; }
+  table { min-width: 0; width: 100%; }
+  .category-col { width: 27%; }
+  .amount-col { width: 26%; }
+  .comment-col { width: 37%; }
+  .share-col { width: 10%; }
+  thead { display: table-header-group; background: #f0f2f5; print-color-adjust: exact; }
+  thead th { padding: 6pt; color: #18202a; font-size: 9pt; border-color: #bac2cb; }
+  tbody tr { break-inside: avoid; }
+  tbody th, tbody td { padding: 7pt 6pt; border-color: #cfd5dc; font-size: 9pt; }
+  thead th:first-child, .category-cell { padding-left: 8pt; }
+  thead th:last-child, .share-cell { padding-right: 8pt; }
+  .category-cell { font-size: 9pt; }
+  .category-label { display: block; min-height: 0; padding-top: 0; }
+  .row-number { margin-right: 5pt; color: #56616c; font-size: 8pt; }
+  .money, .share { font-variant-numeric: normal; }
+  .print-money { white-space: normal; font-variant-numeric: normal; }
+  .share { padding-top: 0; color: #18202a; font-size: 9pt; line-height: 1.45; }
 }

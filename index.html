@@ -20,6 +20,7 @@
       <div class="month-picker">
         <label for="month-label">Месяц</label>
         <select id="month-label" class="month-select"></select>
+        <p id="print-month" class="print-only"></p>
       </div>
     </header>
 
@@ -38,6 +39,7 @@
             <span class="currency" aria-hidden="true">₸</span>
           </div>
           <p id="income-error" class="field-error" hidden></p>
+          <p id="print-income" class="print-only print-value"></p>
         </div>
       </section>
       <section class="panel income-panel" aria-labelledby="additional-income-label">
@@ -51,6 +53,7 @@
             <span class="currency" aria-hidden="true">₸</span>
           </div>
           <p id="additional-income-error" class="field-error" hidden></p>
+          <p id="print-additional-income" class="print-only print-value"></p>
         </div>
       </section>
     </div>
@@ -117,6 +120,11 @@
       </div>
     </section>
     <footer class="page-footer">Данные только в этом браузере · Без интернета</footer>
+    <div class="pdf-export">
+      <button id="save-pdf" type="button" aria-describedby="pdf-hint">Сохранить в PDF</button>
+      <p id="pdf-hint" class="muted">В окне печати выберите «Сохранить как PDF».</p>
+      <p id="pdf-error" class="field-error" role="alert" hidden></p>
+    </div>
     <noscript><p class="notice storage-error">Чтобы заполнять таблицу и просматривать сохранённые суммы, включите JavaScript в браузере.</p></noscript>
   </main>
 </body>
