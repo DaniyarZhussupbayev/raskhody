@@ -3,7 +3,7 @@
 
   // Старое хранилище family-budget.expenses.v1 не читается и не изменяется.
   const STORAGE_PREFIX = "family-budget.monthly.v1:";
-  const CATEGORIES = ["Несиелер", "Коммуналдық қызметтер", "Жинақтар", "Балалардың төлемдері", "Көлік шығыны", "Азық-түлік", "Ойын-сауық", "тойлар"];
+  const CATEGORIES = ["Несиелер", "Коммуналдық қызметтер", "Жинақтар", "Балалардың төлемдері", "Көлік шығыны", "Азық-түлік", "Ойын-сауық", "Басқа шығындар"];
   const incomeInputs = {
     income: document.getElementById("income"),
     additionalIncome: document.getElementById("additional-income")
