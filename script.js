@@ -4,7 +4,10 @@
   // Старое хранилище family-budget.expenses.v1 не читается и не изменяется.
   const STORAGE_PREFIX = "family-budget.monthly.v1:";
   const CATEGORIES = ["Несиелер", "Коммуналдық қызметтер", "Жинақтар", "Балалардың төлемдері", "Көлік шығыны", "Азық-түлік", "Ойын-сауық", "тойлар"];
-  const incomeInput = document.getElementById("income");
+  const incomeInputs = {
+    income: document.getElementById("income"),
+    additionalIncome: document.getElementById("additional-income")
+  };
   const rowsBody = document.getElementById("expense-rows");
   const storageError = document.getElementById("storage-error");
   const monthNotice = document.getElementById("month-notice");
@@ -31,7 +34,7 @@
   }
 
   function emptyBudget() {
-    return { income: null, rows: CATEGORIES.map(() => ({ amount: null, comment: "" })) };
+    return { income: null, additionalIncome: null, rows: CATEGORIES.map(() => ({ amount: null, comment: "" })) };
   }
 
   function isAmount(value) {
@@ -59,18 +62,28 @@
     return total;
   }
 
+  function totalIncome(data) {
+    const income = data.income === null ? 0 : data.income;
+    const additionalIncome = data.additionalIncome === null ? 0 : data.additionalIncome;
+    if (additionalIncome > Number.MAX_SAFE_INTEGER - income) throw new Error("Общий доход выходит за предел точности");
+    return income + additionalIncome;
+  }
+
   function readBudget(month) {
     const stored = localStorage.getItem(STORAGE_PREFIX + month);
     if (stored === null) return emptyBudget();
     const data = JSON.parse(stored);
     if (data === null || typeof data !== "object" || Array.isArray(data) ||
       !(data.income === null || isAmount(data.income)) ||
+      !(data.additionalIncome === undefined || data.additionalIncome === null || isAmount(data.additionalIncome)) ||
       !Array.isArray(data.rows) || data.rows.length !== CATEGORIES.length ||
       !data.rows.every(row => row !== null && typeof row === "object" &&
         (row.amount === null || isAmount(row.amount)) && typeof row.comment === "string" &&
         (row.amount !== null || row.comment === ""))) {
       throw new Error("Некорректные сохранённые данные");
     }
+    if (data.additionalIncome === undefined) data.additionalIncome = null;
+    totalIncome(data);
     totalExpenses(data);
     return data;
   }
@@ -122,8 +135,10 @@
   }
 
   function paintFields() {
-    incomeInput.value = budget.income === null ? "" : formatNumber(budget.income);
-    setFieldError(incomeInput, "");
+    for (const [kind, field] of Object.entries(incomeInputs)) {
+      field.value = budget[kind] === null ? "" : formatNumber(budget[kind]);
+      setFieldError(field, "");
+    }
     rowFields.forEach((fields, index) => {
       const row = budget.rows[index];
       fields.amount.value = row.amount === null ? "" : formatNumber(row.amount);
@@ -181,7 +196,8 @@
 
     const kind = field.dataset.budgetField;
     const index = Number(field.dataset.row);
-    const amountField = kind === "income" ? incomeInput : rowFields[index].amount;
+    const incomeField = incomeInputs[kind];
+    const amountField = incomeField || rowFields[index].amount;
     const amount = parseAmount(amountField.value);
     if (amount === null) {
       setFieldError(amountField, "Введите целую сумму от 0 до 9 007 199 254 740 991 ₸. Например, 5 000. Чтобы убрать сумму, укажите 0.");
@@ -190,8 +206,16 @@
       return;
     }
 
-    if (kind === "income") latest.income = amount;
-    else {
+    if (incomeField) {
+      latest[kind] = amount;
+      try {
+        totalIncome(latest);
+      } catch {
+        setFieldError(amountField, "Общий доход слишком велик для точного расчёта. Уменьшите основной или дополнительный доход.");
+        updateSaveStatus();
+        return;
+      }
+    } else {
       latest.rows[index] = { amount, comment: rowFields[index].comment.value.trim() };
       try {
         totalExpenses(latest);
@@ -212,10 +236,10 @@
     budget = latest;
     loaded = true;
     clearStorageError();
-    if (kind === "income") {
-      incomeInput.value = formatNumber(amount);
-      dirtyFields.delete(incomeInput);
-      setFieldError(incomeInput, "");
+    if (incomeField) {
+      incomeField.value = formatNumber(amount);
+      dirtyFields.delete(incomeField);
+      setFieldError(incomeField, "");
     } else {
       const fields = rowFields[index];
       fields.amount.value = formatNumber(amount);
@@ -332,7 +356,7 @@
   }
 
   createRows();
-  bindField(incomeInput);
+  Object.values(incomeInputs).forEach(bindField);
   loadMonth(visibleMonth);
   window.setInterval(checkMonth, 30000);
   window.addEventListener("focus", checkMonth);

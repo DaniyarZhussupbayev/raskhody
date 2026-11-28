@@ -37,6 +37,19 @@
           <p id="income-error" class="field-error" hidden></p>
         </div>
       </section>
+      <section class="panel income-panel" aria-labelledby="additional-income-label">
+        <div>
+          <label id="additional-income-label" for="additional-income" lang="kk">Қосымша табыс</label>
+          <p id="additional-income-hint" class="muted">Дополнительный доход, в тенге</p>
+        </div>
+        <div class="income-field">
+          <div class="money-field">
+            <input id="additional-income" data-budget-field="additionalIncome" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 20 000" aria-describedby="additional-income-hint additional-income-error">
+            <span class="currency" aria-hidden="true">₸</span>
+          </div>
+          <p id="additional-income-error" class="field-error" hidden></p>
+        </div>
+      </section>
       <section class="summary" aria-labelledby="summary-title">
         <h2 id="summary-title" lang="kk">Ағымдағы айдағы жиынтық</h2>
         <p id="month-total" class="summary-total money" aria-live="polite" aria-atomic="true">0 ₸</p>
@@ -52,7 +65,7 @@
         </div>
         <span class="row-count">8 статей</span>
       </div>
-      <p id="table-scroll-hint" class="scroll-hint">Сдвиньте таблицу в сторону, чтобы увидеть все поля →</p>
+      <p id="table-scroll-hint" class="scroll-hint">Прокрутите таблицу в сторону →</p>
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-title" aria-describedby="table-scroll-hint">
         <table>
           <caption class="sr-only">Месячные расходы: статья, сумма в тенге, комментарий и доля в общей сумме расходов</caption>
