@@ -172,6 +172,25 @@
     field.style.height = `${Math.max(48, field.scrollHeight + 2)}px`;
   }
 
+  function renderMonthBudget(spent) {
+    const planned = loaded ? totalLimits(budget) : 0;
+    const limitCount = loaded ? budget.rows.filter(row => row.limit !== null).length : 0;
+    const hasLimits = loaded && limitCount > 0;
+    const remaining = planned - spent;
+    const overrun = hasLimits && remaining < 0;
+    document.getElementById("monthly-budget").dataset.state = !loaded ? "unavailable" : !hasLimits ? "unplanned" : overrun ? "overrun" : "within";
+    document.getElementById("budget-limit").textContent = hasLimits ? `${formatNumber(planned)} ₸` : "—";
+    document.getElementById("budget-spent").textContent = loaded ? `${formatNumber(spent)} ₸` : "—";
+    document.getElementById("budget-remaining").textContent = hasLimits ? `${overrun ? "−" : ""}${formatNumber(Math.abs(remaining))} ₸` : "—";
+    document.getElementById("budget-coverage").textContent = loaded ? `Лимиты: ${limitCount} из ${CATEGORIES.length}` : "Лимиты: —";
+    const hint = document.getElementById("budget-hint");
+    hint.textContent = !loaded ? "" : !hasLimits ? "Задайте лимиты категорий" : limitCount < CATEGORIES.length ? "Бюджет учитывает только заданные лимиты; расходы — по всем категориям" : "";
+    hint.hidden = !hint.textContent;
+    const warning = document.getElementById("budget-warning");
+    warning.textContent = overrun ? `Перерасход бюджета ${formatNumber(Math.abs(remaining))} ₸` : "";
+    warning.hidden = !overrun;
+  }
+
   function renderTotals() {
     const total = loaded ? totalExpenses(budget) : 0;
     document.getElementById("month-total").textContent = loaded ? `${formatNumber(total)} ₸` : "—";
@@ -190,6 +209,7 @@
       fields.remainingWarning.hidden = !overrun;
       fields.share.textContent = loaded ? `${percentFormatter.format(total === 0 ? 0 : amount / total * 100)} %` : "—";
     });
+    renderMonthBudget(total);
     const income = loaded ? totalIncome(budget) : 0;
     const balance = income - total;
     const maximum = Math.max(income, total);

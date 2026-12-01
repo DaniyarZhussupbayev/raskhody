@@ -83,6 +83,29 @@
       </div>
     </section>
 
+    <section id="monthly-budget" class="panel budget-panel" aria-labelledby="budget-title">
+      <div class="budget-heading">
+        <h2 id="budget-title">Бюджет месяца</h2>
+        <p id="budget-coverage" class="muted">Лимиты: —</p>
+      </div>
+      <dl class="budget-values">
+        <div>
+          <dt id="budget-limit-label">Бюджет</dt>
+          <dd><output id="budget-limit" class="money" aria-labelledby="budget-title budget-limit-label">—</output></dd>
+        </div>
+        <div>
+          <dt id="budget-spent-label">Потрачено</dt>
+          <dd><output id="budget-spent" class="money" aria-labelledby="budget-title budget-spent-label">—</output></dd>
+        </div>
+        <div>
+          <dt id="budget-remaining-label">Остаток бюджета</dt>
+          <dd><output id="budget-remaining" class="money" aria-labelledby="budget-title budget-remaining-label" aria-describedby="budget-hint budget-warning">—</output></dd>
+        </div>
+      </dl>
+      <p id="budget-hint" class="muted budget-hint" hidden></p>
+      <p id="budget-warning" class="budget-warning" role="status" hidden></p>
+    </section>
+
     <section class="panel table-panel" aria-labelledby="table-title">
       <section class="summary" aria-labelledby="summary-title">
         <div>
