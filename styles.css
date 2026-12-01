@@ -156,8 +156,7 @@ tbody tr:focus-within { background: #b5e9c904; }
   body { display: block; min-height: 0; background: #fff; color: #18202a; font-family: Arial, sans-serif; font-size: 9pt; line-height: 1.4; }
   .page { width: auto; margin: 0; }
   .print-only { display: block; }
-  .limit-col, .limit-cell, .remaining-col, .remaining-cell { display: none !important; }
-  input, textarea, select, .money-field, .field-error, .notice, .pdf-export, .table-footer, .scroll-hint, .eyebrow, .income-panel .muted, .month-picker label, .row-count, .page-footer, .budget-panel, #table-hint, noscript { display: none !important; }
+  input, textarea, select, .money-field, .field-error, .notice, .pdf-export, .table-footer, .scroll-hint, .eyebrow, .income-panel .muted, .month-picker label, .row-count, .page-footer, #table-hint, noscript { display: none !important; }
   .page-header { flex-direction: row; align-items: flex-start; gap: 12pt; margin-bottom: 12pt; }
   h1 { font-size: 22pt; }
   h2 { margin-bottom: 4pt; font-size: 12pt; }
@@ -171,6 +170,15 @@ tbody tr:focus-within { background: #b5e9c904; }
   .print-value { margin: 0; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
   .income-panel .print-value { font-size: 14pt; font-weight: 600; }
   .comparison-panel { margin-bottom: 12pt; padding: 10pt 12pt; }
+  .budget-panel { margin-bottom: 12pt; padding: 10pt 12pt; }
+  .budget-heading { gap: 4pt 10pt; }
+  .budget-values { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10pt; margin-top: 8pt; }
+  .budget-values > div { padding-top: 6pt; }
+  .budget-values dt { font-size: 8pt; }
+  .budget-values dd { margin-top: 3pt; }
+  .budget-values output { color: #18202a !important; font-size: 11pt; }
+  .budget-hint, .budget-warning { margin-top: 8pt; color: #18202a; font-size: 8pt; line-height: 1.4; }
+  .budget-warning { font-weight: 600; }
   .muted { color: #47515d; font-size: 8pt; }
   .comparison-values { gap: 10pt; margin-top: 12pt; }
   .chart-label { gap: 4pt 10pt; margin-bottom: 5pt; color: #18202a; font-size: 9pt; }
@@ -188,10 +196,11 @@ tbody tr:focus-within { background: #b5e9c904; }
   .table-heading { padding: 10pt 8pt 8pt; }
   .table-scroll { max-width: none; overflow: visible; }
   table { min-width: 0; width: 100%; }
-  .category-col { width: 27%; }
-  .amount-col { width: 26%; }
-  .comment-col { width: 37%; }
-  .share-col { width: 10%; }
+  .category-col { width: 21%; }
+  .limit-col, .amount-col { width: 16%; }
+  .remaining-col { width: 19%; }
+  .comment-col { width: 20%; }
+  .share-col { width: 8%; }
   thead { display: table-header-group; background: #f0f2f5; print-color-adjust: exact; }
   thead th { padding: 6pt; color: #18202a; font-size: 9pt; border-color: #bac2cb; }
   tbody tr { break-inside: avoid; }
@@ -203,5 +212,8 @@ tbody tr:focus-within { background: #b5e9c904; }
   .row-number { margin-right: 5pt; color: #56616c; font-size: 8pt; }
   .money, .share { font-variant-numeric: normal; }
   .print-money { white-space: normal; font-variant-numeric: normal; }
-  .share { padding-top: 0; color: #18202a; font-size: 9pt; line-height: 1.45; }
+  .remaining { padding-top: 0; color: #18202a !important; font-size: 9pt; line-height: 1.45; white-space: normal; }
+  .limit-hint, .remaining-warning { margin-top: 3pt; color: #18202a; font-size: 8pt; line-height: 1.4; }
+  .remaining-warning { font-weight: 600; }
+  .share { padding-top: 0; color: #18202a; font-size: 8pt; line-height: 1.45; }
 }

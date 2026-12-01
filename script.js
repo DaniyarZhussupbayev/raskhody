@@ -296,6 +296,7 @@
     document.getElementById("print-income").textContent = money(budget.income);
     document.getElementById("print-additional-income").textContent = money(budget.additionalIncome);
     rowFields.forEach((fields, index) => {
+      fields.printLimit.textContent = money(budget.rows[index].limit);
       fields.printAmount.textContent = money(budget.rows[index].amount);
       fields.printComment.textContent = budget.rows[index].comment;
     });
@@ -491,7 +492,9 @@
       limitError.id = `${limit.id}-error`;
       limitError.className = "field-error";
       limitError.hidden = true;
-      limitCell.append(limitMoneyField, limitError);
+      const printLimit = document.createElement("p");
+      printLimit.className = "print-only print-value print-money";
+      limitCell.append(limitMoneyField, limitError, printLimit);
 
       const amountCell = document.createElement("td");
       const moneyField = document.createElement("div");
@@ -561,7 +564,7 @@
       shareCell.append(share);
       row.append(categoryCell, limitCell, amountCell, remainingCell, commentCell, shareCell);
       rowsBody.append(row);
-      rowFields.push({ limit, limitHint, amount, remaining, remainingWarning, comment, share, printAmount, printComment });
+      rowFields.push({ limit, limitHint, amount, remaining, remainingWarning, comment, share, printLimit, printAmount, printComment });
       bindField(limit);
       bindField(amount);
       bindField(comment);
