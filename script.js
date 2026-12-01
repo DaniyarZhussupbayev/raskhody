@@ -176,9 +176,18 @@
     const total = loaded ? totalExpenses(budget) : 0;
     document.getElementById("month-total").textContent = loaded ? `${formatNumber(total)} ₸` : "—";
     rowFields.forEach((fields, index) => {
-      const amount = budget.rows[index].amount || 0;
+      const row = budget.rows[index];
+      const amount = row.amount === null ? 0 : row.amount;
+      const hasLimit = loaded && row.limit !== null;
+      const remaining = hasLimit ? row.limit - amount : 0;
+      const overrun = hasLimit && remaining < 0;
       fields.limit.placeholder = loaded ? "Не задан" : "—";
-      fields.limitHint.hidden = !loaded || budget.rows[index].limit !== null;
+      fields.limitHint.textContent = loaded && !hasLimit ? "Лимит не задан" : "";
+      fields.limitHint.hidden = !loaded || hasLimit;
+      fields.remaining.textContent = hasLimit ? `${overrun ? "−" : ""}${formatNumber(Math.abs(remaining))} ₸` : "—";
+      fields.remaining.dataset.state = !loaded ? "unavailable" : !hasLimit ? "unset" : overrun ? "overrun" : "within";
+      fields.remainingWarning.textContent = overrun ? `Перерасход ${formatNumber(Math.abs(remaining))} ₸` : "";
+      fields.remainingWarning.hidden = !overrun;
       fields.share.textContent = loaded ? `${percentFormatter.format(total === 0 ? 0 : amount / total * 100)} %` : "—";
     });
     const income = loaded ? totalIncome(budget) : 0;
@@ -462,7 +471,7 @@
       limitError.id = `${limit.id}-error`;
       limitError.className = "field-error";
       limitError.hidden = true;
-      limitCell.append(limitMoneyField, limitHint, limitError);
+      limitCell.append(limitMoneyField, limitError);
 
       const amountCell = document.createElement("td");
       const moneyField = document.createElement("div");
@@ -491,6 +500,19 @@
       printAmount.className = "print-only print-value print-money";
       amountCell.append(printAmount);
 
+      const remainingCell = document.createElement("td");
+      remainingCell.className = "remaining-cell";
+      const remaining = document.createElement("output");
+      remaining.id = `remaining-${index}`;
+      remaining.className = "remaining money";
+      remaining.setAttribute("aria-labelledby", `${name.id} remaining-heading`);
+      remaining.setAttribute("aria-describedby", `${limitHint.id} ${remaining.id}-warning`);
+      const remainingWarning = document.createElement("p");
+      remainingWarning.id = `${remaining.id}-warning`;
+      remainingWarning.className = "remaining-warning";
+      remainingWarning.hidden = true;
+      remainingCell.append(remaining, limitHint, remainingWarning);
+
       const commentCell = document.createElement("td");
       const comment = document.createElement("textarea");
       comment.id = `comment-${index}`;
@@ -517,9 +539,9 @@
       share.setAttribute("aria-labelledby", `${name.id} share-heading`);
       share.textContent = "0 %";
       shareCell.append(share);
-      row.append(categoryCell, limitCell, amountCell, commentCell, shareCell);
+      row.append(categoryCell, limitCell, amountCell, remainingCell, commentCell, shareCell);
       rowsBody.append(row);
-      rowFields.push({ limit, limitHint, amount, comment, share, printAmount, printComment });
+      rowFields.push({ limit, limitHint, amount, remaining, remainingWarning, comment, share, printAmount, printComment });
       bindField(limit);
       bindField(amount);
       bindField(comment);
