@@ -66,7 +66,7 @@
   }
 
   function emptyBudget() {
-    return { income: null, additionalIncome: null, rows: CATEGORIES.map(() => ({ amount: null, comment: "" })) };
+    return { income: null, additionalIncome: null, rows: CATEGORIES.map(() => ({ limit: null, amount: null, comment: "" })) };
   }
 
   function isAmount(value) {
@@ -94,6 +94,16 @@
     return total;
   }
 
+  function totalLimits(data) {
+    let total = 0;
+    for (const row of data.rows) {
+      const limit = row.limit === null ? 0 : row.limit;
+      if (limit > Number.MAX_SAFE_INTEGER - total) throw new Error("Сумма лимитов выходит за предел точности");
+      total += limit;
+    }
+    return total;
+  }
+
   function totalIncome(data) {
     const income = data.income === null ? 0 : data.income;
     const additionalIncome = data.additionalIncome === null ? 0 : data.additionalIncome;
@@ -110,13 +120,18 @@
       !(data.additionalIncome === undefined || data.additionalIncome === null || isAmount(data.additionalIncome)) ||
       !Array.isArray(data.rows) || data.rows.length !== CATEGORIES.length ||
       !data.rows.every(row => row !== null && typeof row === "object" &&
+        (row.limit === undefined || row.limit === null || isAmount(row.limit)) &&
         (row.amount === null || isAmount(row.amount)) && typeof row.comment === "string" &&
         (row.amount !== null || row.comment === ""))) {
       throw new Error("Некорректные сохранённые данные");
     }
     if (data.additionalIncome === undefined) data.additionalIncome = null;
+    for (const row of data.rows) {
+      if (row.limit === undefined) row.limit = null;
+    }
     totalIncome(data);
     totalExpenses(data);
+    totalLimits(data);
     return data;
   }
 
@@ -162,6 +177,8 @@
     document.getElementById("month-total").textContent = loaded ? `${formatNumber(total)} ₸` : "—";
     rowFields.forEach((fields, index) => {
       const amount = budget.rows[index].amount || 0;
+      fields.limit.placeholder = loaded ? "Не задан" : "—";
+      fields.limitHint.hidden = !loaded || budget.rows[index].limit !== null;
       fields.share.textContent = loaded ? `${percentFormatter.format(total === 0 ? 0 : amount / total * 100)} %` : "—";
     });
     const income = loaded ? totalIncome(budget) : 0;
@@ -183,8 +200,10 @@
     }
     rowFields.forEach((fields, index) => {
       const row = budget.rows[index];
+      fields.limit.value = row.limit === null ? "" : formatNumber(row.limit);
       fields.amount.value = row.amount === null ? "" : formatNumber(row.amount);
       fields.comment.value = row.comment;
+      setFieldError(fields.limit, "");
       setFieldError(fields.amount, "");
       setFieldError(fields.comment, "");
       resizeComment(fields.comment);
@@ -299,10 +318,13 @@
     const kind = field.dataset.budgetField;
     const index = Number(field.dataset.row);
     const incomeField = incomeInputs[kind];
-    const amountField = incomeField || rowFields[index].amount;
+    const limitField = kind === "limit" ? rowFields[index].limit : null;
+    const amountField = incomeField || limitField || rowFields[index].amount;
     const amount = parseAmount(amountField.value);
     if (amount === null) {
-      setFieldError(amountField, "Введите целую сумму от 0 до 9 007 199 254 740 991 ₸. Например, 5 000. Чтобы убрать сумму, укажите 0.");
+      setFieldError(amountField, limitField
+        ? "Введите целый лимит от 0 до 9 007 199 254 740 991 ₸. Например, 15 000."
+        : "Введите целую сумму от 0 до 9 007 199 254 740 991 ₸. Например, 5 000. Чтобы убрать сумму, укажите 0.");
       if (kind === "comment") setFieldError(field, "Сначала укажите корректную сумму этой строки; можно 0.");
       updateSaveStatus();
       return;
@@ -317,8 +339,17 @@
         updateSaveStatus();
         return;
       }
+    } else if (limitField) {
+      latest.rows[index].limit = amount;
+      try {
+        totalLimits(latest);
+      } catch {
+        setFieldError(limitField, "Сумма лимитов слишком велика для точного расчёта. Укажите меньший лимит.");
+        updateSaveStatus();
+        return;
+      }
     } else {
-      latest.rows[index] = { amount, comment: rowFields[index].comment.value.trim() };
+      latest.rows[index] = { ...latest.rows[index], amount, comment: rowFields[index].comment.value.trim() };
       try {
         totalExpenses(latest);
       } catch {
@@ -338,10 +369,10 @@
     budget = latest;
     loaded = true;
     clearStorageError();
-    if (incomeField) {
-      incomeField.value = formatNumber(amount);
-      dirtyFields.delete(incomeField);
-      setFieldError(incomeField, "");
+    if (incomeField || limitField) {
+      amountField.value = formatNumber(amount);
+      dirtyFields.delete(amountField);
+      setFieldError(amountField, "");
     } else {
       const fields = rowFields[index];
       fields.amount.value = formatNumber(amount);
@@ -404,6 +435,35 @@
       label.append(number, name);
       categoryCell.append(label);
 
+      const limitCell = document.createElement("td");
+      limitCell.className = "limit-cell";
+      const limitMoneyField = document.createElement("div");
+      limitMoneyField.className = "money-field";
+      const limit = document.createElement("input");
+      limit.id = `limit-${index}`;
+      limit.type = "text";
+      limit.inputMode = "numeric";
+      limit.autocomplete = "off";
+      limit.placeholder = "Не задан";
+      limit.dataset.budgetField = "limit";
+      limit.dataset.row = String(index);
+      limit.setAttribute("aria-labelledby", `${name.id} limit-heading`);
+      limit.setAttribute("aria-describedby", `${limit.id}-hint ${limit.id}-error`);
+      const limitCurrency = document.createElement("span");
+      limitCurrency.className = "currency";
+      limitCurrency.setAttribute("aria-hidden", "true");
+      limitCurrency.textContent = "₸";
+      limitMoneyField.append(limit, limitCurrency);
+      const limitHint = document.createElement("p");
+      limitHint.id = `${limit.id}-hint`;
+      limitHint.className = "muted limit-hint";
+      limitHint.textContent = "Лимит не задан";
+      const limitError = document.createElement("p");
+      limitError.id = `${limit.id}-error`;
+      limitError.className = "field-error";
+      limitError.hidden = true;
+      limitCell.append(limitMoneyField, limitHint, limitError);
+
       const amountCell = document.createElement("td");
       const moneyField = document.createElement("div");
       moneyField.className = "money-field";
@@ -457,9 +517,10 @@
       share.setAttribute("aria-labelledby", `${name.id} share-heading`);
       share.textContent = "0 %";
       shareCell.append(share);
-      row.append(categoryCell, amountCell, commentCell, shareCell);
+      row.append(categoryCell, limitCell, amountCell, commentCell, shareCell);
       rowsBody.append(row);
-      rowFields.push({ amount, comment, share, printAmount, printComment });
+      rowFields.push({ limit, limitHint, amount, comment, share, printAmount, printComment });
+      bindField(limit);
       bindField(amount);
       bindField(comment);
     });
