@@ -14,7 +14,17 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { display: flow-root; min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 12% 0, #28423930, transparent 55%); }
+body {
+  display: flow-root;
+  min-height: 100vh;
+  margin: 0;
+  background-color: #071a0c;
+  background-image: linear-gradient(#06120d99, #06120d99), url("background.webp");
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
 input, textarea, select { font: inherit; }
 .print-only { display: none; }
 .page { width: min(100% - 64px, 1360px); margin: 48px auto 24px; }
