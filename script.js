@@ -14,6 +14,8 @@
   const saveStatus = document.getElementById("save-status");
   const monthSelect = document.getElementById("month-label");
   const monthlyReportText = document.getElementById("monthly-report-text");
+  const copyReportButton = document.getElementById("copy-monthly-report");
+  const copyReportStatus = document.getElementById("report-copy-status");
   const pdfButton = document.getElementById("save-pdf");
   const pdfError = document.getElementById("pdf-error");
   const numberFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
@@ -27,6 +29,7 @@
   let followsCurrentMonth = true;
   let optionsYear = "";
   let printing = false;
+  let copyingReport = false;
 
   function currentMonth() {
     const now = new Date();
@@ -232,7 +235,7 @@
   }
 
   function renderMonthlyReport(income, expenses, balance) {
-    const lines = [monthName(visibleMonth)];
+    const lines = [`Отчёт за месяц: ${monthName(visibleMonth)}`];
     if (!loaded) {
       lines.push(`Не удалось прочитать данные за ${monthName(visibleMonth)}.`);
       lines.push("Доходы: —", "Расходы: —", "Баланс: —");
@@ -309,6 +312,7 @@
 
   function loadMonth(month) {
     visibleMonth = month;
+    setCopyReportStatus("");
     try {
       budget = readBudget(month);
       loaded = true;
@@ -396,6 +400,110 @@
       pdfError.hidden = false;
     } finally {
       printing = false;
+    }
+  }
+
+  function setCopyReportStatus(message, state = "idle") {
+    copyReportStatus.textContent = message;
+    copyReportStatus.dataset.state = state;
+  }
+
+  function copyWithLegacyCommand(text) {
+    if (typeof document.execCommand !== "function") return false;
+    const focusedElement = document.activeElement;
+    const temporaryField = document.createElement("textarea");
+    temporaryField.value = text;
+    temporaryField.setAttribute("readonly", "");
+    temporaryField.setAttribute("aria-hidden", "true");
+    temporaryField.tabIndex = -1;
+    temporaryField.style.position = "fixed";
+    temporaryField.style.left = "-10000px";
+    temporaryField.style.top = "0";
+    document.body.append(temporaryField);
+    temporaryField.select();
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    } finally {
+      temporaryField.remove();
+      if (focusedElement && focusedElement.isConnected && typeof focusedElement.focus === "function") {
+        focusedElement.focus({ preventScroll: true });
+      }
+    }
+    return copied;
+  }
+
+  async function writeReportToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch {
+        if (copyWithLegacyCommand(text)) return;
+        throw new Error("Копирование запрещено браузером");
+      }
+    }
+    if (!copyWithLegacyCommand(text)) throw new Error("Копирование не поддерживается браузером");
+  }
+
+  async function copyMonthlyReport() {
+    if (copyingReport) return;
+    setCopyReportStatus("");
+
+    for (const field of [...dirtyFields]) commitField(field);
+    if (dirtyFields.size) {
+      setCopyReportStatus("Не удалось подготовить отчёт. Исправьте неверный ввод или ошибку сохранения; введённый текст остался в полях.", "error");
+      return;
+    }
+
+    const reportMonth = visibleMonth;
+    let currentBudget;
+    try {
+      currentBudget = readBudget(reportMonth);
+    } catch {
+      showStorageError(`Не удалось прочитать данные за ${monthName(reportMonth)}. Проверьте настройки хранения и обновите страницу. Сохранённые данные не изменены.`);
+      setCopyReportStatus(`Не удалось прочитать данные за ${monthName(reportMonth)}. Отчёт не скопирован.`, "error");
+      return;
+    }
+
+    const needsPreviousMonth = !currentBudget.rows.every(row => row.amount === null);
+    const previousMonth = previousCalendarMonth(reportMonth);
+    let previousMonthReadFailed = false;
+    if (needsPreviousMonth) {
+      try {
+        readBudget(previousMonth);
+      } catch {
+        previousMonthReadFailed = true;
+      }
+    }
+
+    budget = currentBudget;
+    loaded = true;
+    clearStorageError();
+    paintFields();
+
+    if (previousMonthReadFailed) {
+      setCopyReportStatus(`Не удалось прочитать данные за ${monthName(previousMonth)}. Отчёт не скопирован; сохранённые данные не изменены.`, "error");
+      return;
+    }
+
+    const report = monthlyReportText.textContent;
+    copyingReport = true;
+    copyReportButton.disabled = true;
+    try {
+      await writeReportToClipboard(report);
+      if (visibleMonth === reportMonth) {
+        setCopyReportStatus(`Отчёт за ${monthName(reportMonth)} скопирован`, "success");
+      }
+    } catch {
+      if (visibleMonth === reportMonth) {
+        setCopyReportStatus("Не удалось скопировать. Выделите текст отчёта и скопируйте вручную.", "error");
+      }
+    } finally {
+      copyingReport = false;
+      copyReportButton.disabled = false;
     }
   }
 
@@ -639,6 +747,7 @@
   createRows();
   Object.values(incomeInputs).forEach(bindField);
   monthSelect.addEventListener("change", chooseMonth);
+  copyReportButton.addEventListener("click", copyMonthlyReport);
   pdfButton.addEventListener("click", savePdf);
   window.addEventListener("beforeprint", updatePrintValues);
   loadMonth(visibleMonth);
