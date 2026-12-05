@@ -310,6 +310,40 @@
     renderTotals();
   }
 
+  function refreshSavedFields() {
+    for (const [kind, field] of Object.entries(incomeInputs)) {
+      if (dirtyFields.has(field)) continue;
+      field.value = budget[kind] === null ? "" : formatNumber(budget[kind]);
+      setFieldError(field, "");
+    }
+    rowFields.forEach((fields, index) => {
+      const row = budget.rows[index];
+      for (const [field, value] of [
+        [fields.limit, row.limit],
+        [fields.amount, row.amount],
+        [fields.comment, row.comment]
+      ]) {
+        if (dirtyFields.has(field)) continue;
+        field.value = value === null ? "" : typeof value === "number" ? formatNumber(value) : value;
+        setFieldError(field, "");
+        if (field === fields.comment) resizeComment(field);
+      }
+    });
+    renderTotals();
+  }
+
+  function syncVisibleMonth() {
+    try {
+      budget = readBudget(visibleMonth);
+      loaded = true;
+      clearStorageError();
+      refreshSavedFields();
+      updateSaveStatus();
+    } catch {
+      showStorageError("Не удалось прочитать таблицу. Проверьте настройки хранения данных в браузере. Введённые данные остались в полях.");
+    }
+  }
+
   function loadMonth(month) {
     visibleMonth = month;
     setCopyReportStatus("");
@@ -523,7 +557,7 @@
     const incomeField = incomeInputs[kind];
     const limitField = kind === "limit" ? rowFields[index].limit : null;
     const amountField = incomeField || limitField || rowFields[index].amount;
-    const amount = parseAmount(amountField.value);
+    const amount = kind === "comment" ? latest.rows[index].amount : parseAmount(amountField.value);
     if (amount === null) {
       setFieldError(amountField, limitField
         ? "Введите целый лимит от 0 до 9 007 199 254 740 991 ₸. Например, 15 000."
@@ -551,8 +585,8 @@
         updateSaveStatus();
         return;
       }
-    } else {
-      latest.rows[index] = { ...latest.rows[index], amount, comment: rowFields[index].comment.value.trim() };
+    } else if (kind === "amount") {
+      latest.rows[index].amount = amount;
       try {
         totalExpenses(latest);
       } catch {
@@ -560,6 +594,8 @@
         updateSaveStatus();
         return;
       }
+    } else if (kind === "comment") {
+      latest.rows[index].comment = field.value.trim();
     }
 
     try {
@@ -576,15 +612,16 @@
       amountField.value = formatNumber(amount);
       dirtyFields.delete(amountField);
       setFieldError(amountField, "");
-    } else {
+    } else if (kind === "amount") {
       const fields = rowFields[index];
       fields.amount.value = formatNumber(amount);
-      fields.comment.value = latest.rows[index].comment;
-      for (const input of [fields.amount, fields.comment]) {
-        dirtyFields.delete(input);
-        setFieldError(input, "");
-      }
-      resizeComment(fields.comment);
+      dirtyFields.delete(fields.amount);
+      setFieldError(fields.amount, "");
+    } else if (kind === "comment") {
+      field.value = latest.rows[index].comment;
+      dirtyFields.delete(field);
+      setFieldError(field, "");
+      resizeComment(field);
     }
     renderTotals();
     updateSaveStatus(true);
@@ -760,7 +797,10 @@
     if (printing) return;
     if (event.key === STORAGE_PREFIX + visibleMonth || event.key === null) {
       if (!dirtyFields.size) loadMonth(visibleMonth);
-      else refreshMonthOptions();
+      else {
+        syncVisibleMonth();
+        refreshMonthOptions();
+      }
     } else if (event.key && event.key.startsWith(STORAGE_PREFIX)) {
       refreshMonthOptions();
       if (event.key === STORAGE_PREFIX + previousCalendarMonth(visibleMonth)) renderTotals();
