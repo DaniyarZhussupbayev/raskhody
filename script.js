@@ -558,6 +558,15 @@
     const limitField = kind === "limit" ? rowFields[index].limit : null;
     const amountField = incomeField || limitField || rowFields[index].amount;
     const amount = kind === "comment" ? latest.rows[index].amount : parseAmount(amountField.value);
+    if (kind === "comment" && amount === null && !field.value.trim()) {
+      dirtyFields.delete(field);
+      field.value = "";
+      setFieldError(field, "");
+      setFieldError(amountField, "");
+      resizeComment(field);
+      updateSaveStatus();
+      return;
+    }
     if (amount === null) {
       setFieldError(amountField, limitField
         ? "Введите целый лимит от 0 до 9 007 199 254 740 991 ₸. Например, 15 000."
