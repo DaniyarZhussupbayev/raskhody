@@ -178,6 +178,8 @@ tbody tr:focus-within { background: #b5e9c904; }
   body { display: block; min-height: 0; background: #fff; color: #18202a; font-family: Arial, sans-serif; font-size: 9pt; line-height: 1.4; }
   .page { width: auto; margin: 0; }
   .print-only { display: block; }
+  body.print-blocked .page > :not(#print-edit-warning) { display: none !important; }
+  body.print-blocked #print-edit-warning { display: block !important; max-width: 150mm; margin: 0; padding: 12pt; border: 1px solid #bac2cb; font-size: 12pt; }
   input, textarea, select, .money-field, .field-error, .notice, .pdf-export, .table-footer, .scroll-hint, .eyebrow, .income-panel .muted, .month-picker label, .row-count, .page-footer, #table-hint, .report-panel, noscript { display: none !important; }
   .page-header { flex-direction: row; align-items: flex-start; gap: 12pt; margin-bottom: 12pt; }
   h1 { font-size: 22pt; }

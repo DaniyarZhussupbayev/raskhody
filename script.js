@@ -405,6 +405,14 @@
     });
   }
 
+  function preparePrint() {
+    if (printing) return;
+    for (const field of [...dirtyFields]) commitField(field);
+    const blocked = dirtyFields.size > 0;
+    document.body.classList.toggle("print-blocked", blocked);
+    if (!blocked) updatePrintValues();
+  }
+
   function savePdf() {
     if (printing) return;
     pdfError.hidden = true;
@@ -795,7 +803,8 @@
   monthSelect.addEventListener("change", chooseMonth);
   copyReportButton.addEventListener("click", copyMonthlyReport);
   pdfButton.addEventListener("click", savePdf);
-  window.addEventListener("beforeprint", updatePrintValues);
+  window.addEventListener("beforeprint", preparePrint);
+  window.addEventListener("afterprint", () => document.body.classList.remove("print-blocked"));
   loadMonth(visibleMonth);
   window.setInterval(checkMonth, 30000);
   window.addEventListener("focus", checkMonth);
