@@ -40,6 +40,13 @@
     return monthFormatter.format(date);
   }
 
+  function previousCalendarMonth(month) {
+    const [year, number] = month.split("-").map(Number);
+    const previousYear = number === 1 ? year - 1 : year;
+    const previousNumber = number === 1 ? 12 : number - 1;
+    return `${String(previousYear).padStart(4, "0")}-${String(previousNumber).padStart(2, "0")}`;
+  }
+
   function refreshMonthOptions() {
     const year = currentMonth().slice(0, 4);
     const months = new Set([visibleMonth]);
@@ -251,6 +258,30 @@
         rankedCategories.forEach((category, index) => {
           lines.push(`${index + 1}. ${category.name} — ${formatNumber(category.amount)} ₸`);
         });
+      }
+    }
+    lines.push("");
+    const previousMonth = previousCalendarMonth(visibleMonth);
+    if (!loaded) {
+      lines.push(`Не удалось прочитать данные за ${monthName(visibleMonth)}.`);
+    } else if (budget.rows.every(row => row.amount === null)) {
+      lines.push("Добавьте расходы за выбранный месяц для сравнения");
+    } else {
+      lines.push(`Прошлый месяц: ${monthName(previousMonth)}`);
+      try {
+        const previousBudget = readBudget(previousMonth);
+        if (previousBudget.rows.every(row => row.amount === null)) {
+          lines.push(`Нет данных о расходах за ${monthName(previousMonth)}.`);
+        } else {
+          const previousExpenses = totalExpenses(previousBudget);
+          lines.push(`Расходы прошлого месяца: ${formatNumber(previousExpenses)} ₸`);
+          const difference = expenses - previousExpenses;
+          if (difference > 0) lines.push(`Расходы выросли на ${formatNumber(difference)} ₸`);
+          else if (difference < 0) lines.push(`Расходы снизились на ${formatNumber(Math.abs(difference))} ₸`);
+          else lines.push("Расходы не изменились");
+        }
+      } catch {
+        lines.push(`Не удалось прочитать данные за ${monthName(previousMonth)}.`);
       }
     }
     monthlyReportText.textContent = lines.join("\n");
@@ -621,6 +652,9 @@
     if (event.key === STORAGE_PREFIX + visibleMonth || event.key === null) {
       if (!dirtyFields.size) loadMonth(visibleMonth);
       else refreshMonthOptions();
-    } else if (event.key.startsWith(STORAGE_PREFIX)) refreshMonthOptions();
+    } else if (event.key && event.key.startsWith(STORAGE_PREFIX)) {
+      refreshMonthOptions();
+      if (event.key === STORAGE_PREFIX + previousCalendarMonth(visibleMonth)) renderTotals();
+    }
   });
 })();
