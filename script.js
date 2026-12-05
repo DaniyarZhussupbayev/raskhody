@@ -21,11 +21,35 @@
   const numberFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
   const percentFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
   const monthFormatter = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" });
+  const comparisonCards = {
+    current: {
+      root: document.getElementById("comparison-current-card"),
+      title: document.getElementById("comparison-current-title"),
+      income: document.getElementById("comparison-current-income"),
+      incomeBar: document.getElementById("comparison-current-income-bar"),
+      expenses: document.getElementById("comparison-current-expenses"),
+      expensesBar: document.getElementById("comparison-current-expenses-bar"),
+      result: document.getElementById("comparison-current-result"),
+      status: document.getElementById("comparison-current-status")
+    },
+    previous: {
+      root: document.getElementById("comparison-previous-card"),
+      title: document.getElementById("comparison-previous-title"),
+      income: document.getElementById("comparison-previous-income"),
+      incomeBar: document.getElementById("comparison-previous-income-bar"),
+      expenses: document.getElementById("comparison-previous-expenses"),
+      expensesBar: document.getElementById("comparison-previous-expenses-bar"),
+      result: document.getElementById("comparison-previous-result"),
+      status: document.getElementById("comparison-previous-status")
+    }
+  };
   const dirtyFields = new Set();
   const rowFields = [];
   let visibleMonth = currentMonth();
   let budget = emptyBudget();
   let loaded = false;
+  let currentRecordExists = false;
+  let currentReadFailed = false;
   let followsCurrentMonth = true;
   let optionsYear = "";
   let printing = false;
@@ -122,9 +146,12 @@
     return income + additionalIncome;
   }
 
-  function readBudget(month) {
+  function readBudget(month, withPresence = false) {
     const stored = localStorage.getItem(STORAGE_PREFIX + month);
-    if (stored === null) return emptyBudget();
+    if (stored === null) {
+      const empty = emptyBudget();
+      return withPresence ? { data: empty, exists: false } : empty;
+    }
     const data = JSON.parse(stored);
     if (data === null || typeof data !== "object" || Array.isArray(data) ||
       !(data.income === null || isAmount(data.income)) ||
@@ -143,7 +170,7 @@
     totalIncome(data);
     totalExpenses(data);
     totalLimits(data);
-    return data;
+    return withPresence ? { data, exists: true } : data;
   }
 
   function setFieldError(field, message) {
@@ -234,8 +261,82 @@
     renderMonthlyReport(income, total, balance);
   }
 
+  function buildComparisonValues(data, exists) {
+    if (!exists) return { exists: false, income: null, expenses: null, balance: null };
+    const income = totalIncome(data);
+    const hasExpenses = data.rows.some(row => row.amount !== null);
+    const expenses = hasExpenses ? totalExpenses(data) : null;
+    return { exists: true, income, expenses, balance: expenses === null ? null : income - expenses };
+  }
+
+  function renderComparisonCard(card, month, values, maximum) {
+    card.title.textContent = monthName(month);
+    const failed = values.error === true;
+    const exists = !failed && values.exists;
+    const income = exists ? values.income : null;
+    const expenses = exists ? values.expenses : null;
+    const balance = exists ? values.balance : null;
+    const barWidth = value => value === null || maximum === 0 ? "0%" : `${value / maximum * 100}%`;
+
+    card.root.dataset.state = failed ? "error" : exists ? expenses === null ? "partial" : "available" : "unavailable";
+    card.income.textContent = income === null ? "—" : `${formatNumber(income)} ₸`;
+    card.expenses.textContent = expenses === null ? "—" : `${formatNumber(expenses)} ₸`;
+    card.incomeBar.style.width = barWidth(income);
+    card.expensesBar.style.width = barWidth(expenses);
+
+    if (balance === null) {
+      card.result.textContent = "Результат: —";
+      card.result.dataset.state = "unavailable";
+    } else if (balance > 0) {
+      card.result.textContent = `Остаток: ${formatNumber(balance)} ₸`;
+      card.result.dataset.state = "surplus";
+    } else if (balance < 0) {
+      card.result.textContent = `Не хватает: ${formatNumber(Math.abs(balance))} ₸`;
+      card.result.dataset.state = "deficit";
+    } else {
+      card.result.textContent = "Баланс: 0 ₸";
+      card.result.dataset.state = "balanced";
+    }
+
+    card.status.textContent = failed
+      ? `Не удалось прочитать данные за ${monthName(month)}.`
+      : !exists
+        ? `Нет сохранённых данных за ${monthName(month)}.`
+        : expenses === null
+          ? "Расходы ещё не заполнены."
+          : "";
+  }
+
+  function renderMonthlyComparison(currentValues, previousValues, currentMonth, previousMonth) {
+    const amounts = [currentValues, previousValues]
+      .filter(values => values && !values.error && values.exists)
+      .flatMap(values => [values.income, values.expenses])
+      .filter(Number.isSafeInteger);
+    const maximum = amounts.length ? Math.max(...amounts) : 0;
+    renderComparisonCard(comparisonCards.current, currentMonth, currentValues, maximum);
+    renderComparisonCard(comparisonCards.previous, previousMonth, previousValues, maximum);
+  }
+
   function renderMonthlyReport(income, expenses, balance) {
     const lines = [`Отчёт за месяц: ${monthName(visibleMonth)}`];
+    const previousMonth = previousCalendarMonth(visibleMonth);
+    let previousValues;
+    try {
+      const previous = readBudget(previousMonth, true);
+      previousValues = buildComparisonValues(previous.data, previous.exists);
+    } catch {
+      previousValues = { error: true, exists: false, income: null, expenses: null, balance: null };
+    }
+    let currentValues;
+    try {
+      currentValues = loaded && !currentReadFailed
+        ? buildComparisonValues(budget, currentRecordExists)
+        : { error: true, exists: false, income: null, expenses: null, balance: null };
+    } catch {
+      currentValues = { error: true, exists: false, income: null, expenses: null, balance: null };
+    }
+    renderMonthlyComparison(currentValues, previousValues, visibleMonth, previousMonth);
+
     if (!loaded) {
       lines.push(`Не удалось прочитать данные за ${monthName(visibleMonth)}.`);
       lines.push("Доходы: —", "Расходы: —", "Баланс: —");
@@ -264,27 +365,22 @@
       }
     }
     lines.push("");
-    const previousMonth = previousCalendarMonth(visibleMonth);
     if (!loaded) {
       lines.push(`Не удалось прочитать данные за ${monthName(visibleMonth)}.`);
     } else if (budget.rows.every(row => row.amount === null)) {
       lines.push("Добавьте расходы за выбранный месяц для сравнения");
     } else {
       lines.push(`Прошлый месяц: ${monthName(previousMonth)}`);
-      try {
-        const previousBudget = readBudget(previousMonth);
-        if (previousBudget.rows.every(row => row.amount === null)) {
-          lines.push(`Нет данных о расходах за ${monthName(previousMonth)}.`);
-        } else {
-          const previousExpenses = totalExpenses(previousBudget);
-          lines.push(`Расходы прошлого месяца: ${formatNumber(previousExpenses)} ₸`);
-          const difference = expenses - previousExpenses;
-          if (difference > 0) lines.push(`Расходы выросли на ${formatNumber(difference)} ₸`);
-          else if (difference < 0) lines.push(`Расходы снизились на ${formatNumber(Math.abs(difference))} ₸`);
-          else lines.push("Расходы не изменились");
-        }
-      } catch {
+      if (previousValues.error) {
         lines.push(`Не удалось прочитать данные за ${monthName(previousMonth)}.`);
+      } else if (!previousValues.exists || previousValues.expenses === null) {
+        lines.push(`Нет данных о расходах за ${monthName(previousMonth)}.`);
+      } else {
+        lines.push(`Расходы прошлого месяца: ${formatNumber(previousValues.expenses)} ₸`);
+        const difference = expenses - previousValues.expenses;
+        if (difference > 0) lines.push(`Расходы выросли на ${formatNumber(difference)} ₸`);
+        else if (difference < 0) lines.push(`Расходы снизились на ${formatNumber(Math.abs(difference))} ₸`);
+        else lines.push("Расходы не изменились");
       }
     }
     monthlyReportText.textContent = lines.join("\n");
@@ -334,13 +430,19 @@
 
   function syncVisibleMonth() {
     try {
-      budget = readBudget(visibleMonth);
+      const current = readBudget(visibleMonth, true);
+      budget = current.data;
+      currentRecordExists = current.exists;
       loaded = true;
+      currentReadFailed = false;
       clearStorageError();
       refreshSavedFields();
       updateSaveStatus();
     } catch {
+      currentReadFailed = true;
+      loaded = false;
       showStorageError("Не удалось прочитать таблицу. Проверьте настройки хранения данных в браузере. Введённые данные остались в полях.");
+      renderTotals();
     }
   }
 
@@ -348,12 +450,17 @@
     visibleMonth = month;
     setCopyReportStatus("");
     try {
-      budget = readBudget(month);
+      const current = readBudget(month, true);
+      budget = current.data;
+      currentRecordExists = current.exists;
       loaded = true;
+      currentReadFailed = false;
       clearStorageError();
     } catch {
       budget = emptyBudget();
       loaded = false;
+      currentRecordExists = false;
+      currentReadFailed = true;
       showStorageError("Не удалось прочитать таблицу. Проверьте настройки хранения данных в браузере и обновите страницу. Сохранённые данные не изменены.");
     }
     refreshMonthOptions();
@@ -423,12 +530,18 @@
       return;
     }
     try {
-      budget = readBudget(visibleMonth);
+      const current = readBudget(visibleMonth, true);
+      budget = current.data;
+      currentRecordExists = current.exists;
       loaded = true;
+      currentReadFailed = false;
       clearStorageError();
       paintFields();
     } catch {
+      loaded = false;
+      currentReadFailed = true;
       showStorageError("Не удалось прочитать таблицу для PDF. Проверьте настройки хранения данных и обновите страницу. Сохранённые данные не изменены.");
+      renderTotals();
       pdfError.textContent = "Не удалось подготовить PDF. Сначала устраните ошибку чтения таблицы.";
       pdfError.hidden = false;
       return;
@@ -502,10 +615,16 @@
 
     const reportMonth = visibleMonth;
     let currentBudget;
+    let reportMonthExists;
     try {
-      currentBudget = readBudget(reportMonth);
+      const current = readBudget(reportMonth, true);
+      currentBudget = current.data;
+      reportMonthExists = current.exists;
     } catch {
+      loaded = false;
+      currentReadFailed = true;
       showStorageError(`Не удалось прочитать данные за ${monthName(reportMonth)}. Проверьте настройки хранения и обновите страницу. Сохранённые данные не изменены.`);
+      renderTotals();
       setCopyReportStatus(`Не удалось прочитать данные за ${monthName(reportMonth)}. Отчёт не скопирован.`, "error");
       return;
     }
@@ -523,6 +642,8 @@
 
     budget = currentBudget;
     loaded = true;
+    currentRecordExists = reportMonthExists;
+    currentReadFailed = false;
     clearStorageError();
     paintFields();
 
@@ -554,9 +675,19 @@
     let latest;
     try {
       // Читаем месяц заново, чтобы не затереть правки других строк из другой вкладки.
-      latest = readBudget(visibleMonth);
+      const current = readBudget(visibleMonth, true);
+      latest = current.data;
+      budget = latest;
+      currentRecordExists = current.exists;
+      loaded = true;
+      currentReadFailed = false;
+      clearStorageError();
+      renderTotals();
     } catch {
+      loaded = false;
+      currentReadFailed = true;
       showStorageError("Не удалось прочитать таблицу. Проверьте настройки хранения данных и повторите ввод. Введённые данные остались в полях.");
+      renderTotals();
       return;
     }
 
@@ -624,6 +755,8 @@
 
     budget = latest;
     loaded = true;
+    currentRecordExists = true;
+    currentReadFailed = false;
     clearStorageError();
     if (incomeField || limitField) {
       amountField.value = formatNumber(amount);

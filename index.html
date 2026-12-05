@@ -149,6 +149,38 @@
     <section class="panel report-panel" aria-labelledby="monthly-report-title">
       <h2 id="monthly-report-title">Отчёт за месяц</h2>
       <p id="monthly-report-text" class="report-text" role="status" aria-live="polite" aria-atomic="true"></p>
+      <section id="monthly-comparison-chart" class="report-comparison" aria-labelledby="monthly-comparison-title">
+        <h3 id="monthly-comparison-title">Сравнение месяцев</h3>
+        <p id="monthly-comparison-scale" class="muted">Доходы и расходы выбранного и предыдущего календарного месяца. Длина полос показана по общей шкале.</p>
+        <div class="report-comparison-cards">
+          <article id="comparison-current-card" class="report-month-card" aria-labelledby="comparison-current-title" aria-describedby="monthly-comparison-scale">
+            <h4 id="comparison-current-title"></h4>
+            <div class="month-chart-metric" role="group" aria-labelledby="comparison-current-income-label">
+              <div class="month-chart-label"><span id="comparison-current-income-label">Доходы</span><output id="comparison-current-income" aria-labelledby="comparison-current-title comparison-current-income-label">—</output></div>
+              <div class="bar-track" aria-hidden="true"><div id="comparison-current-income-bar" class="bar-fill income-bar"></div></div>
+            </div>
+            <div class="month-chart-metric" role="group" aria-labelledby="comparison-current-expenses-label">
+              <div class="month-chart-label"><span id="comparison-current-expenses-label">Расходы</span><output id="comparison-current-expenses" aria-labelledby="comparison-current-title comparison-current-expenses-label">—</output></div>
+              <div class="bar-track" aria-hidden="true"><div id="comparison-current-expenses-bar" class="bar-fill expenses-bar"></div></div>
+            </div>
+            <p id="comparison-current-result" class="month-chart-result">Результат: —</p>
+            <p id="comparison-current-status" class="month-chart-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </article>
+          <article id="comparison-previous-card" class="report-month-card" aria-labelledby="comparison-previous-title" aria-describedby="monthly-comparison-scale">
+            <h4 id="comparison-previous-title"></h4>
+            <div class="month-chart-metric" role="group" aria-labelledby="comparison-previous-income-label">
+              <div class="month-chart-label"><span id="comparison-previous-income-label">Доходы</span><output id="comparison-previous-income" aria-labelledby="comparison-previous-title comparison-previous-income-label">—</output></div>
+              <div class="bar-track" aria-hidden="true"><div id="comparison-previous-income-bar" class="bar-fill income-bar"></div></div>
+            </div>
+            <div class="month-chart-metric" role="group" aria-labelledby="comparison-previous-expenses-label">
+              <div class="month-chart-label"><span id="comparison-previous-expenses-label">Расходы</span><output id="comparison-previous-expenses" aria-labelledby="comparison-previous-title comparison-previous-expenses-label">—</output></div>
+              <div class="bar-track" aria-hidden="true"><div id="comparison-previous-expenses-bar" class="bar-fill expenses-bar"></div></div>
+            </div>
+            <p id="comparison-previous-result" class="month-chart-result">Результат: —</p>
+            <p id="comparison-previous-status" class="month-chart-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </article>
+        </div>
+      </section>
       <div class="report-copy-controls">
         <button id="copy-monthly-report" type="button" aria-describedby="report-copy-status">Скопировать отчёт</button>
         <p id="report-copy-status" class="report-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
