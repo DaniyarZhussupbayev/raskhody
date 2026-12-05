@@ -13,6 +13,7 @@
   const monthNotice = document.getElementById("month-notice");
   const saveStatus = document.getElementById("save-status");
   const monthSelect = document.getElementById("month-label");
+  const monthlyReportText = document.getElementById("monthly-report-text");
   const pdfButton = document.getElementById("save-pdf");
   const pdfError = document.getElementById("pdf-error");
   const numberFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
@@ -220,6 +221,22 @@
     document.getElementById("balance-label").textContent = !loaded || balance === 0 ? "Баланс" : balance > 0 ? "Остаток" : "Не хватает";
     document.getElementById("balance-amount").textContent = loaded ? `${formatNumber(Math.abs(balance))} ₸` : "—";
     document.getElementById("balance").dataset.state = !loaded ? "unavailable" : balance === 0 ? "balanced" : balance > 0 ? "surplus" : "deficit";
+    renderMonthlyReport(income, total, balance);
+  }
+
+  function renderMonthlyReport(income, expenses, balance) {
+    const lines = [monthName(visibleMonth)];
+    if (!loaded) {
+      lines.push(`Не удалось прочитать данные за ${monthName(visibleMonth)}.`);
+      lines.push("Доходы: —", "Расходы: —", "Баланс: —");
+    } else {
+      lines.push(`Доходы: ${formatNumber(income)} ₸`);
+      lines.push(`Расходы: ${formatNumber(expenses)} ₸`);
+      const resultLabel = balance > 0 ? "Остаток" : balance < 0 ? "Не хватает" : "Баланс";
+      lines.push(`${resultLabel}: ${formatNumber(Math.abs(balance))} ₸`);
+      if (budget.rows.every(row => row.amount === null)) lines.push("Расходы ещё не заполнены");
+    }
+    monthlyReportText.textContent = lines.join("\n");
   }
 
   function paintFields() {
