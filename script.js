@@ -236,6 +236,23 @@
       lines.push(`${resultLabel}: ${formatNumber(Math.abs(balance))} ₸`);
       if (budget.rows.every(row => row.amount === null)) lines.push("Расходы ещё не заполнены");
     }
+    lines.push("", "Самые затратные категории:");
+    if (!loaded) {
+      lines.push("Не удалось прочитать данные о расходах.");
+    } else {
+      const rankedCategories = budget.rows
+        .map((row, index) => ({ name: CATEGORIES[index], amount: row.amount, index }))
+        .filter(category => category.amount !== null && category.amount > 0)
+        .sort((first, second) => second.amount - first.amount || first.index - second.index)
+        .slice(0, 3);
+      if (rankedCategories.length === 0) {
+        lines.push("Нет расходов");
+      } else {
+        rankedCategories.forEach((category, index) => {
+          lines.push(`${index + 1}. ${category.name} — ${formatNumber(category.amount)} ₸`);
+        });
+      }
+    }
     monthlyReportText.textContent = lines.join("\n");
   }
 
