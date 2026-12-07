@@ -3,31 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111418">
+  <meta name="theme-color" content="#7c203a">
   <title>Расходы семьи</title>
   <link rel="icon" href="data:,">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
-    @theme { }
+    @theme {
+      --color-primary: #7c203a;
+      --color-on-primary: #ffffff;
+      --color-primary-container: #5c1830;
+      --color-on-primary-container: #ffd9e2;
+      --color-secondary: #d9bec6;
+      --color-on-secondary: #3b2730;
+      --color-secondary-container: #55404a;
+      --color-on-secondary-container: #f4dce2;
+      --color-tertiary: #e9bd98;
+      --color-on-tertiary: #442a16;
+      --color-tertiary-container: #5c402a;
+      --color-on-tertiary-container: #ffdcc0;
+      --color-surface-dim: #111418;
+      --color-surface: #1c2128;
+      --color-surface-bright: #393e46;
+      --color-surface-container-low: #191d23;
+      --color-surface-container: #20252b;
+      --color-surface-container-high: #2a3037;
+      --color-surface-container-highest: #353b43;
+      --color-on-surface: #edf1f5;
+      --color-on-surface-variant: #c2cad4;
+      --color-outline: #8b939e;
+      --color-outline-variant: #424952;
+      --color-error: #ffb4a5;
+      --color-on-error: #690005;
+      --color-error-container: #93000a;
+      --color-on-error-container: #ffdad6;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --text-display: clamp(1.875rem, 4vw, 2.5rem);
+      --text-headline: 1.75rem;
+      --text-title: 1.25rem;
+      --text-body: 0.9375rem;
+      --text-label: 0.75rem;
+
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-2xl: 28px;
+
+      --shadow-level-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+      --shadow-level-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+      --shadow-level-3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.3);
+    }
   </style>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
-<body>
-  <header class="page page-header">
+<body class="flow-root m-0 min-h-screen bg-surface-dim font-sans text-on-surface antialiased">
+  <header class="page page-header mx-auto mb-6 mt-6 flex w-[calc(100%_-_2rem)] max-w-[85rem] flex-col items-start gap-6 min-[721px]:mb-8 min-[721px]:mt-12 min-[721px]:w-[calc(100%_-_4rem)] min-[721px]:flex-row min-[721px]:items-center min-[721px]:justify-between min-[721px]:gap-8">
     <div>
-      <p class="eyebrow">План на месяц</p>
-      <h1 lang="kk">Отбасылық бюджет</h1>
-      <p class="intro-text" lang="kk">Ай сайынғы шығындар мен кірістерді жоспарлау мен қадағалау</p>
+      <p class="eyebrow mb-4 mt-0 text-label font-semibold tracking-[0.06em] text-on-primary-container">План на месяц</p>
+      <h1 class="m-0 text-display font-semibold leading-tight tracking-tight text-on-surface" lang="kk">Отбасылық бюджет</h1>
+      <p class="intro-text mt-4 max-w-[41.25rem] text-body leading-relaxed text-on-surface-variant" lang="kk">Ай сайынғы шығындар мен кірістерді жоспарлау мен қадағалау</p>
     </div>
-    <div class="month-picker">
-      <label for="month-label">Месяц</label>
-      <select id="month-label" class="month-select"></select>
+    <div class="month-picker grid w-full max-w-full min-w-0 shrink-0 gap-2 min-[721px]:w-auto">
+      <label class="text-label text-on-surface-variant" for="month-label">Месяц</label>
+      <select id="month-label" class="month-select block min-h-12 w-full min-w-11 rounded-sm border border-outline-variant bg-surface-container-high px-3 py-3 font-sans text-body text-on-surface hover:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container"></select>
       <p id="print-month" class="print-only"></p>
     </div>
   </header>
 
-  <main class="page">
+  <main class="page mx-auto w-[calc(100%_-_2rem)] max-w-[85rem] min-[721px]:w-[calc(100%_-_4rem)]">
     <p id="print-edit-warning" class="print-only">Перед печатью завершите ввод и исправьте ошибки на странице. После этого откройте печать ещё раз.</p>
 
     <p id="storage-error" class="notice storage-error" role="alert" hidden></p>
@@ -206,7 +251,7 @@
     </section>
   </main>
 
-  <footer class="page page-footer">
+  <footer class="page page-footer mx-auto w-[calc(100%_-_2rem)] max-w-[85rem] min-[721px]:w-[calc(100%_-_4rem)]">
     Данные только в этом браузере · Без интернета
     <div class="pdf-export">
       <button id="save-pdf" type="button" aria-describedby="pdf-hint">Сохранить в PDF</button>
