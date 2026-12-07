@@ -808,25 +808,26 @@
   function createRows() {
     CATEGORIES.forEach((category, index) => {
       const row = document.createElement("tr");
+      row.className = "focus-within:bg-primary-container/10";
       const categoryCell = document.createElement("th");
       categoryCell.scope = "row";
-      categoryCell.className = "category-cell";
+      categoryCell.className = "category-cell border-b border-outline-variant px-6 py-4 align-top pl-6 text-body font-medium leading-relaxed";
       const label = document.createElement("div");
-      label.className = "category-label";
+      label.className = "category-label flex min-h-12 items-start gap-4 pt-2";
       const number = document.createElement("span");
-      number.className = "row-number";
+      number.className = "row-number shrink-0 text-label leading-6 font-normal tabular-nums text-on-surface-variant";
       number.setAttribute("aria-hidden", "true");
       number.textContent = String(index + 1).padStart(2, "0");
       const name = document.createElement("span");
       name.id = `category-${index}`;
-      name.className = "category-name";
+      name.className = "category-name break-words";
       name.lang = "kk";
       name.textContent = category;
       label.append(number, name);
       categoryCell.append(label);
 
       const limitCell = document.createElement("td");
-      limitCell.className = "limit-cell";
+      limitCell.className = "limit-cell border-b border-outline-variant px-6 py-4 align-top";
       const limitMoneyField = document.createElement("div");
       limitMoneyField.className = "money-field";
       const limit = document.createElement("input");
@@ -846,7 +847,7 @@
       limitMoneyField.append(limit, limitCurrency);
       const limitHint = document.createElement("p");
       limitHint.id = `${limit.id}-hint`;
-      limitHint.className = "muted limit-hint";
+      limitHint.className = "muted limit-hint mt-2 text-label leading-relaxed text-on-surface-variant";
       limitHint.textContent = "Лимит не задан";
       const limitError = document.createElement("p");
       limitError.id = `${limit.id}-error`;
@@ -857,6 +858,7 @@
       limitCell.append(limitMoneyField, limitError, printLimit);
 
       const amountCell = document.createElement("td");
+      amountCell.className = "border-b border-outline-variant px-6 py-4 align-top";
       const moneyField = document.createElement("div");
       moneyField.className = "money-field";
       const amount = document.createElement("input");
@@ -884,19 +886,20 @@
       amountCell.append(printAmount);
 
       const remainingCell = document.createElement("td");
-      remainingCell.className = "remaining-cell";
+      remainingCell.className = "remaining-cell border-b border-outline-variant px-6 py-4 align-top";
       const remaining = document.createElement("output");
       remaining.id = `remaining-${index}`;
-      remaining.className = "remaining money";
+      remaining.className = "remaining money block whitespace-normal break-words tabular-nums pt-3 text-body font-semibold leading-6 text-secondary data-[state=overrun]:text-error data-[state=unset]:text-on-surface-variant data-[state=unavailable]:text-on-surface-variant";
       remaining.setAttribute("aria-labelledby", `${name.id} remaining-heading`);
       remaining.setAttribute("aria-describedby", `${limitHint.id} ${remaining.id}-warning`);
       const remainingWarning = document.createElement("p");
       remainingWarning.id = `${remaining.id}-warning`;
-      remainingWarning.className = "remaining-warning";
+      remainingWarning.className = "remaining-warning mt-2 text-label leading-relaxed text-error break-words";
       remainingWarning.hidden = true;
       remainingCell.append(remaining, limitHint, remainingWarning);
 
       const commentCell = document.createElement("td");
+      commentCell.className = "border-b border-outline-variant px-6 py-4 align-top";
       const comment = document.createElement("textarea");
       comment.id = `comment-${index}`;
       comment.rows = 1;
@@ -915,10 +918,10 @@
       commentCell.append(printComment);
 
       const shareCell = document.createElement("td");
-      shareCell.className = "share-cell";
+      shareCell.className = "share-cell border-b border-outline-variant px-6 py-4 align-top pr-6 text-right";
       const share = document.createElement("output");
       share.id = `share-${index}`;
-      share.className = "share";
+      share.className = "share block pt-3 text-body font-semibold leading-6 text-secondary whitespace-nowrap tabular-nums";
       share.setAttribute("aria-labelledby", `${name.id} share-heading`);
       share.textContent = "0 %";
       shareCell.append(share);

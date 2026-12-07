@@ -78,11 +78,11 @@
     <p id="storage-error" class="notice storage-error" role="alert" hidden></p>
     <p id="month-notice" class="notice month-notice" role="status" hidden></p>
 
-    <div class="overview">
-      <section class="panel income-panel" aria-labelledby="income-label">
+    <div class="overview grid grid-cols-2 items-stretch gap-6 mb-6 max-[720px]:grid-cols-1 max-[720px]:gap-4">
+      <section class="panel income-panel flex min-w-0 flex-col justify-center gap-6 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="income-label">
         <div>
           <label id="income-label" for="income" lang="kk">Осы айдағы табыс</label>
-          <p id="income-hint" class="muted">Доход за месяц, в тенге</p>
+          <p id="income-hint" class="muted text-label leading-relaxed text-on-surface-variant">Доход за месяц, в тенге</p>
         </div>
         <div class="income-field">
           <div class="money-field">
@@ -93,10 +93,10 @@
           <p id="print-income" class="print-only print-value"></p>
         </div>
       </section>
-      <section class="panel income-panel" aria-labelledby="additional-income-label">
+      <section class="panel income-panel flex min-w-0 flex-col justify-center gap-6 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="additional-income-label">
         <div>
           <label id="additional-income-label" for="additional-income" lang="kk">Қосымша табыс</label>
-          <p id="additional-income-hint" class="muted">Дополнительный доход, в тенге</p>
+          <p id="additional-income-hint" class="muted text-label leading-relaxed text-on-surface-variant">Дополнительный доход, в тенге</p>
         </div>
         <div class="income-field">
           <div class="money-field">
@@ -109,124 +109,124 @@
       </section>
     </div>
 
-    <section class="panel comparison-panel" aria-labelledby="comparison-title">
-      <h2 id="comparison-title">Доходы и расходы</h2>
-      <p class="muted">Сравнение за выбранный месяц</p>
-      <div class="comparison-values" aria-live="polite" aria-atomic="true">
+    <section class="panel comparison-panel mb-6 min-w-0 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="comparison-title">
+      <h2 id="comparison-title" class="m-0 mb-2 text-title font-semibold tracking-[-0.015em]">Доходы и расходы</h2>
+      <p class="muted text-label leading-relaxed text-on-surface-variant">Сравнение за выбранный месяц</p>
+      <div class="comparison-values mt-6 grid gap-6" aria-live="polite" aria-atomic="true">
         <div class="chart-row">
-          <div class="chart-label">
+          <div class="chart-label mb-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-body text-on-surface">
             <span id="total-income-label">Доходы</span>
-            <output id="total-income" class="money" aria-labelledby="total-income-label">0 ₸</output>
+            <output id="total-income" class="money whitespace-normal break-words tabular-nums text-title font-semibold" aria-labelledby="total-income-label">0 ₸</output>
           </div>
-          <div class="bar-track" aria-hidden="true"><div id="income-bar" class="bar-fill income-bar"></div></div>
+          <div class="bar-track h-3.5 overflow-hidden rounded-sm bg-surface-dim" aria-hidden="true"><div id="income-bar" class="bar-fill income-bar h-full w-0 rounded-sm bg-secondary"></div></div>
         </div>
         <div class="chart-row">
-          <div class="chart-label">
+          <div class="chart-label mb-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-body text-on-surface">
             <span id="total-expenses-label">Расходы</span>
-            <output id="total-expenses" class="money" aria-labelledby="total-expenses-label">0 ₸</output>
+            <output id="total-expenses" class="money whitespace-normal break-words tabular-nums text-title font-semibold" aria-labelledby="total-expenses-label">0 ₸</output>
           </div>
-          <div class="bar-track" aria-hidden="true"><div id="expenses-bar" class="bar-fill expenses-bar"></div></div>
+          <div class="bar-track h-3.5 overflow-hidden rounded-sm bg-surface-dim" aria-hidden="true"><div id="expenses-bar" class="bar-fill expenses-bar h-full w-0 rounded-sm bg-tertiary"></div></div>
         </div>
-        <div id="balance" class="balance-line" data-state="balanced">
+        <div id="balance" class="balance-line flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-outline-variant pt-6 text-body text-on-surface data-[state=surplus]:text-secondary data-[state=deficit]:text-error data-[state=unavailable]:text-on-surface-variant" data-state="balanced">
           <span id="balance-label">Баланс</span>
-          <output id="balance-amount" class="money" aria-labelledby="balance-label">0 ₸</output>
+          <output id="balance-amount" class="money whitespace-normal break-words tabular-nums text-headline font-semibold" aria-labelledby="balance-label">0 ₸</output>
         </div>
       </div>
     </section>
 
-    <section id="monthly-budget" class="panel budget-panel" aria-labelledby="budget-title">
-      <div class="budget-heading">
-        <h2 id="budget-title">Бюджет месяца</h2>
-        <p id="budget-coverage" class="muted">Лимиты: —</p>
+    <section id="monthly-budget" class="panel budget-panel group/budget mb-6 min-w-0 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="budget-title">
+      <div class="budget-heading flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 id="budget-title" class="m-0 text-title font-semibold tracking-[-0.015em]">Бюджет месяца</h2>
+        <p id="budget-coverage" class="muted text-label leading-relaxed text-on-surface-variant">Лимиты: —</p>
       </div>
-      <dl class="budget-values">
-        <div>
-          <dt id="budget-limit-label">Бюджет</dt>
-          <dd><output id="budget-limit" class="money" aria-labelledby="budget-title budget-limit-label">—</output></dd>
+      <dl class="budget-values mt-6 grid grid-cols-3 gap-6 max-[720px]:grid-cols-1">
+        <div class="min-w-0 border-t border-outline-variant pt-4">
+          <dt id="budget-limit-label" class="text-body leading-relaxed text-on-surface-variant">Бюджет</dt>
+          <dd class="mt-2"><output id="budget-limit" class="money whitespace-normal break-words tabular-nums text-title font-semibold leading-normal group-data-[state=unplanned]/budget:text-on-surface-variant group-data-[state=unavailable]/budget:text-on-surface-variant" aria-labelledby="budget-title budget-limit-label">—</output></dd>
         </div>
-        <div>
-          <dt id="budget-spent-label">Потрачено</dt>
-          <dd><output id="budget-spent" class="money" aria-labelledby="budget-title budget-spent-label">—</output></dd>
+        <div class="min-w-0 border-t border-outline-variant pt-4">
+          <dt id="budget-spent-label" class="text-body leading-relaxed text-on-surface-variant">Потрачено</dt>
+          <dd class="mt-2"><output id="budget-spent" class="money whitespace-normal break-words tabular-nums text-title font-semibold leading-normal group-data-[state=unavailable]/budget:text-on-surface-variant" aria-labelledby="budget-title budget-spent-label">—</output></dd>
         </div>
-        <div>
-          <dt id="budget-remaining-label">Остаток бюджета</dt>
-          <dd><output id="budget-remaining" class="money" aria-labelledby="budget-title budget-remaining-label" aria-describedby="budget-hint budget-warning">—</output></dd>
+        <div class="min-w-0 border-t border-outline-variant pt-4">
+          <dt id="budget-remaining-label" class="text-body leading-relaxed text-on-surface-variant">Остаток бюджета</dt>
+          <dd class="mt-2"><output id="budget-remaining" class="money whitespace-normal break-words tabular-nums text-title font-semibold leading-normal text-secondary group-data-[state=overrun]/budget:text-error group-data-[state=unplanned]/budget:text-on-surface-variant group-data-[state=unavailable]/budget:text-on-surface-variant" aria-labelledby="budget-title budget-remaining-label" aria-describedby="budget-hint budget-warning">—</output></dd>
         </div>
       </dl>
-      <p id="budget-hint" class="muted budget-hint" hidden></p>
-      <p id="budget-warning" class="budget-warning" role="status" hidden></p>
+      <p id="budget-hint" class="muted mt-6 text-label leading-relaxed text-on-surface-variant" hidden></p>
+      <p id="budget-warning" class="mt-4 text-body leading-relaxed text-error break-words" role="status" hidden></p>
     </section>
 
-    <section class="panel table-panel" aria-labelledby="table-title">
-      <section class="summary" aria-labelledby="summary-title">
+    <section class="panel table-panel min-w-0 overflow-hidden rounded-md border border-outline-variant bg-surface-container shadow-level-1" aria-labelledby="table-title">
+      <section class="summary grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-6 border-b border-outline p-6 bg-primary-container text-on-primary-container max-[720px]:grid-cols-1 max-[720px]:gap-4" aria-labelledby="summary-title">
         <div>
-          <h2 id="summary-title" lang="kk">Ағымдағы айдағы жиынтық</h2>
-          <p class="summary-hint">Расходы по всем статьям</p>
+          <h2 id="summary-title" class="m-0 text-body font-medium leading-relaxed" lang="kk">Ағымдағы айдағы жиынтық</h2>
+          <p class="summary-hint mt-2 text-label leading-normal text-on-primary-container">Расходы по всем статьям</p>
         </div>
-        <p id="month-total" class="summary-total money" aria-live="polite" aria-atomic="true">0 ₸</p>
+        <p id="month-total" class="summary-total money m-0 text-headline font-semibold leading-tight tracking-tight tabular-nums break-words" aria-live="polite" aria-atomic="true">0 ₸</p>
       </section>
-      <div class="table-heading">
+      <div class="table-heading flex items-center justify-between gap-6 p-6 max-[720px]:items-start">
         <div>
-          <h2 id="table-title">Расходы за месяц</h2>
-          <p id="table-hint" class="muted">«Лимит» — план, «Суммасы» — потрачено. Доля считается от всех расходов.</p>
+          <h2 id="table-title" class="m-0 mb-2 text-title font-semibold tracking-[-0.015em]">Расходы за месяц</h2>
+          <p id="table-hint" class="muted text-label leading-relaxed text-on-surface-variant">«Лимит» — план, «Суммасы» — потрачено. Доля считается от всех расходов.</p>
         </div>
-        <span class="row-count">8 статей</span>
+        <span class="row-count shrink-0 rounded-sm border border-outline-variant bg-surface-container-high px-3 py-2 text-label text-on-surface-variant max-[400px]:hidden">8 статей</span>
       </div>
-      <p id="table-scroll-hint" class="scroll-hint">Прокрутите таблицу в сторону →</p>
-      <section class="table-scroll" tabindex="0" role="region" aria-labelledby="table-title" aria-describedby="table-scroll-hint">
-        <table>
+      <p id="table-scroll-hint" class="scroll-hint hidden px-6 pb-4 text-label leading-relaxed text-on-surface-variant max-[1401px]:block">Прокрутите таблицу в сторону →</p>
+      <section class="table-scroll max-w-full overflow-x-auto [scrollbar-color:var(--color-outline)_var(--color-surface-dim)] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-outline" tabindex="0" role="region" aria-labelledby="table-title" aria-describedby="table-scroll-hint">
+        <table class="w-full min-w-[1320px] table-fixed border-collapse">
           <caption class="sr-only">Месячные расходы: статья, лимит, потраченная сумма и остаток в тенге, комментарий и доля в общей сумме расходов</caption>
-          <colgroup><col class="category-col"><col class="limit-col"><col class="amount-col"><col class="remaining-col"><col class="comment-col"><col class="share-col"></colgroup>
-          <thead>
+          <colgroup><col class="category-col w-[17%]"><col class="limit-col w-[19%]"><col class="amount-col w-[19%]"><col class="remaining-col w-[18%]"><col class="comment-col w-[20%]"><col class="share-col w-[7%]"></colgroup>
+          <thead class="bg-surface-container-low">
             <tr>
-              <th id="category-heading" scope="col" lang="kk">Шығын</th>
-              <th id="limit-heading" class="limit-cell" scope="col">Лимит</th>
-              <th id="amount-heading" scope="col" lang="kk">Суммасы</th>
-              <th id="remaining-heading" class="remaining-cell" scope="col">Осталось</th>
-              <th id="comment-heading" scope="col">Комментарий</th>
-              <th id="share-heading" scope="col"><abbr title="Доля в общей сумме расходов">%</abbr></th>
+              <th id="category-heading" class="border-y border-outline-variant px-6 py-4 text-left text-label font-semibold text-on-surface-variant" scope="col" lang="kk">Шығын</th>
+              <th id="limit-heading" class="limit-cell border-y border-outline-variant px-6 py-4 text-left text-label font-semibold text-on-surface-variant" scope="col">Лимит</th>
+              <th id="amount-heading" class="border-y border-outline-variant px-6 py-4 text-left text-label font-semibold text-on-surface-variant" scope="col" lang="kk">Суммасы</th>
+              <th id="remaining-heading" class="remaining-cell border-y border-outline-variant px-6 py-4 text-left text-label font-semibold text-on-surface-variant" scope="col">Осталось</th>
+              <th id="comment-heading" class="border-y border-outline-variant px-6 py-4 text-left text-label font-semibold text-on-surface-variant" scope="col">Комментарий</th>
+              <th id="share-heading" class="border-y border-outline-variant px-6 py-4 text-right text-label font-semibold text-on-surface-variant pr-6" scope="col"><abbr class="no-underline" title="Доля в общей сумме расходов">%</abbr></th>
             </tr>
           </thead>
           <tbody id="expense-rows"></tbody>
         </table>
       </section>
-      <div class="table-footer">
-        <p>Целые тенге · 0 — нет расходов · Проценты округлены</p>
-        <p id="save-status" role="status" aria-live="polite" data-state="idle">Сохранение при переходе к другому полю</p>
+      <div class="table-footer flex justify-between gap-6 border-t border-outline-variant bg-surface-container-low p-4 px-6 max-[720px]:flex-col max-[720px]:gap-2">
+        <p class="m-0 text-label leading-relaxed text-on-surface-variant">Целые тенге · 0 — нет расходов · Проценты округлены</p>
+        <p id="save-status" class="m-0 text-right text-label leading-relaxed text-on-surface-variant max-[720px]:text-left data-[state=saved]:text-secondary data-[state=pending]:text-tertiary data-[state=error]:text-error" role="status" aria-live="polite" data-state="idle">Сохранение при переходе к другому полю</p>
       </div>
     </section>
-    <section class="panel report-panel" aria-labelledby="monthly-report-title">
-      <h2 id="monthly-report-title">Отчёт за месяц</h2>
-      <p id="monthly-report-text" class="report-text" role="status" aria-live="polite" aria-atomic="true"></p>
-      <section id="monthly-comparison-chart" class="report-comparison" aria-labelledby="monthly-comparison-title">
-        <h3 id="monthly-comparison-title">Сравнение месяцев</h3>
-        <p id="monthly-comparison-scale" class="muted">Доходы и расходы выбранного и предыдущего календарного месяца. Длина полос показана по общей шкале.</p>
-        <div class="report-comparison-cards">
-          <article id="comparison-current-card" class="report-month-card" aria-labelledby="comparison-current-title" aria-describedby="monthly-comparison-scale">
-            <h4 id="comparison-current-title"></h4>
-            <section class="month-chart-metric" role="group" aria-labelledby="comparison-current-income-label">
-              <div class="month-chart-label"><span id="comparison-current-income-label">Доходы</span><output id="comparison-current-income" aria-labelledby="comparison-current-title comparison-current-income-label">—</output></div>
-              <div class="bar-track" aria-hidden="true"><div id="comparison-current-income-bar" class="bar-fill income-bar"></div></div>
+    <section class="panel report-panel mt-6 min-w-0 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="monthly-report-title">
+      <h2 id="monthly-report-title" class="m-0 mb-4 text-title font-semibold tracking-[-0.015em]">Отчёт за месяц</h2>
+      <p id="monthly-report-text" class="report-text m-0 whitespace-pre-wrap break-words leading-relaxed text-on-surface" role="status" aria-live="polite" aria-atomic="true"></p>
+      <section id="monthly-comparison-chart" class="report-comparison mt-6 min-w-0 border-t border-outline-variant pt-6" aria-labelledby="monthly-comparison-title">
+        <h3 id="monthly-comparison-title" class="m-0 mb-2 text-title font-semibold">Сравнение месяцев</h3>
+        <p id="monthly-comparison-scale" class="muted text-label leading-relaxed text-on-surface-variant">Доходы и расходы выбранного и предыдущего календарного месяца. Длина полос показана по общей шкале.</p>
+        <div class="report-comparison-cards mt-4 grid grid-cols-2 gap-4 max-[720px]:grid-cols-1">
+          <article id="comparison-current-card" class="report-month-card min-w-0 rounded-md border border-outline-variant bg-surface-container-low p-4" aria-labelledby="comparison-current-title" aria-describedby="monthly-comparison-scale">
+            <h4 id="comparison-current-title" class="m-0 mb-4 text-body font-semibold leading-relaxed capitalize break-words"></h4>
+            <section class="month-chart-metric mt-4 min-w-0" role="group" aria-labelledby="comparison-current-income-label">
+              <div class="month-chart-label mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-label text-on-surface"><span id="comparison-current-income-label">Доходы</span><output id="comparison-current-income" class="min-w-0 text-body font-semibold tabular-nums text-on-surface break-words" aria-labelledby="comparison-current-title comparison-current-income-label">—</output></div>
+              <div class="bar-track h-3.5 overflow-hidden rounded-sm bg-surface-dim" aria-hidden="true"><div id="comparison-current-income-bar" class="bar-fill income-bar h-full w-0 rounded-sm bg-secondary"></div></div>
             </section>
-            <section class="month-chart-metric" role="group" aria-labelledby="comparison-current-expenses-label">
-              <div class="month-chart-label"><span id="comparison-current-expenses-label">Расходы</span><output id="comparison-current-expenses" aria-labelledby="comparison-current-title comparison-current-expenses-label">—</output></div>
-              <div class="bar-track" aria-hidden="true"><div id="comparison-current-expenses-bar" class="bar-fill expenses-bar"></div></div>
+            <section class="month-chart-metric mt-4 min-w-0" role="group" aria-labelledby="comparison-current-expenses-label">
+              <div class="month-chart-label mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-label text-on-surface"><span id="comparison-current-expenses-label">Расходы</span><output id="comparison-current-expenses" class="min-w-0 text-body font-semibold tabular-nums text-on-surface break-words" aria-labelledby="comparison-current-title comparison-current-expenses-label">—</output></div>
+              <div class="bar-track h-3.5 overflow-hidden rounded-sm bg-surface-dim" aria-hidden="true"><div id="comparison-current-expenses-bar" class="bar-fill expenses-bar h-full w-0 rounded-sm bg-tertiary"></div></div>
             </section>
-            <p id="comparison-current-result" class="month-chart-result">Результат: —</p>
-            <p id="comparison-current-status" class="month-chart-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            <p id="comparison-current-result" class="month-chart-result mt-4 border-t border-outline-variant pt-4 text-body font-semibold leading-relaxed break-words data-[state=surplus]:text-secondary data-[state=deficit]:text-error data-[state=unavailable]:text-on-surface-variant">Результат: —</p>
+            <p id="comparison-current-status" class="month-chart-status mt-2 text-label leading-normal text-on-surface-variant break-words" role="status" aria-live="polite" aria-atomic="true"></p>
           </article>
-          <article id="comparison-previous-card" class="report-month-card" aria-labelledby="comparison-previous-title" aria-describedby="monthly-comparison-scale">
-            <h4 id="comparison-previous-title"></h4>
-            <section class="month-chart-metric" role="group" aria-labelledby="comparison-previous-income-label">
-              <div class="month-chart-label"><span id="comparison-previous-income-label">Доходы</span><output id="comparison-previous-income" aria-labelledby="comparison-previous-title comparison-previous-income-label">—</output></div>
-              <div class="bar-track" aria-hidden="true"><div id="comparison-previous-income-bar" class="bar-fill income-bar"></div></div>
+          <article id="comparison-previous-card" class="report-month-card min-w-0 rounded-md border border-outline-variant bg-surface-container-low p-4" aria-labelledby="comparison-previous-title" aria-describedby="monthly-comparison-scale">
+            <h4 id="comparison-previous-title" class="m-0 mb-4 text-body font-semibold leading-relaxed capitalize break-words"></h4>
+            <section class="month-chart-metric mt-4 min-w-0" role="group" aria-labelledby="comparison-previous-income-label">
+              <div class="month-chart-label mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-label text-on-surface"><span id="comparison-previous-income-label">Доходы</span><output id="comparison-previous-income" class="min-w-0 text-body font-semibold tabular-nums text-on-surface break-words" aria-labelledby="comparison-previous-title comparison-previous-income-label">—</output></div>
+              <div class="bar-track h-3.5 overflow-hidden rounded-sm bg-surface-dim" aria-hidden="true"><div id="comparison-previous-income-bar" class="bar-fill income-bar h-full w-0 rounded-sm bg-secondary"></div></div>
             </section>
-            <section class="month-chart-metric" role="group" aria-labelledby="comparison-previous-expenses-label">
-              <div class="month-chart-label"><span id="comparison-previous-expenses-label">Расходы</span><output id="comparison-previous-expenses" aria-labelledby="comparison-previous-title comparison-previous-expenses-label">—</output></div>
-              <div class="bar-track" aria-hidden="true"><div id="comparison-previous-expenses-bar" class="bar-fill expenses-bar"></div></div>
+            <section class="month-chart-metric mt-4 min-w-0" role="group" aria-labelledby="comparison-previous-expenses-label">
+              <div class="month-chart-label mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-label text-on-surface"><span id="comparison-previous-expenses-label">Расходы</span><output id="comparison-previous-expenses" class="min-w-0 text-body font-semibold tabular-nums text-on-surface break-words" aria-labelledby="comparison-previous-title comparison-previous-expenses-label">—</output></div>
+              <div class="bar-track h-3.5 overflow-hidden rounded-sm bg-surface-dim" aria-hidden="true"><div id="comparison-previous-expenses-bar" class="bar-fill expenses-bar h-full w-0 rounded-sm bg-tertiary"></div></div>
             </section>
-            <p id="comparison-previous-result" class="month-chart-result">Результат: —</p>
-            <p id="comparison-previous-status" class="month-chart-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            <p id="comparison-previous-result" class="month-chart-result mt-4 border-t border-outline-variant pt-4 text-body font-semibold leading-relaxed break-words data-[state=surplus]:text-secondary data-[state=deficit]:text-error data-[state=unavailable]:text-on-surface-variant">Результат: —</p>
+            <p id="comparison-previous-status" class="month-chart-status mt-2 text-label leading-normal text-on-surface-variant break-words" role="status" aria-live="polite" aria-atomic="true"></p>
           </article>
         </div>
       </section>
@@ -235,18 +235,18 @@
         <p id="report-copy-status" class="report-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
       </div>
     </section>
-    <section class="panel about-panel" aria-labelledby="about-title">
-      <h2 id="about-title">О проекте</h2>
-      <p>Эта страница создана для семей, которые хотят планировать расходы на месяц, учитывать доходы и понимать, сколько денег остаётся.</p>
-      <ul class="about-features">
+    <section class="panel about-panel mt-6 min-w-0 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="about-title">
+      <h2 id="about-title" class="m-0 mb-4 text-title font-semibold tracking-[-0.015em]">О проекте</h2>
+      <p class="m-0 text-body leading-relaxed text-on-surface">Эта страница создана для семей, которые хотят планировать расходы на месяц, учитывать доходы и понимать, сколько денег остаётся.</p>
+      <ul class="about-features mt-4 grid gap-2 pl-6 text-body leading-relaxed text-on-surface">
         <li>Учитывать доходы и расходы по категориям.</li>
         <li>Планировать месячный бюджет и следить за лимитами.</li>
         <li>Сравнивать месяцы и сохранять отчёт в PDF.</li>
       </ul>
-      <p class="about-repository"><a href="https://github.com/DaniyarZhussupbayev/raskhody.git" target="_blank" rel="noopener noreferrer">Репозиторий проекта на GitHub</a></p>
-      <figure class="about-figure">
-        <img src="images/screenshot.jpeg" alt="Тёмная машина на заснеженной дороге на фоне гор">
-        <figcaption>Зимняя поездка по горной дороге.</figcaption>
+      <p class="about-repository mt-4 text-body leading-relaxed text-on-surface"><a class="text-secondary hover:text-on-secondary-container" href="https://github.com/DaniyarZhussupbayev/raskhody.git" target="_blank" rel="noopener noreferrer">Репозиторий проекта на GitHub</a></p>
+      <figure class="about-figure mt-6">
+        <img class="block h-auto w-full rounded-md border border-outline-variant" src="images/screenshot.jpeg" alt="Тёмная машина на заснеженной дороге на фоне гор">
+        <figcaption class="mt-2 text-body leading-relaxed text-on-surface-variant">Зимняя поездка по горной дороге.</figcaption>
       </figure>
     </section>
   </main>
@@ -255,7 +255,7 @@
     Данные только в этом браузере · Без интернета
     <div class="pdf-export">
       <button id="save-pdf" type="button" aria-describedby="pdf-hint">Сохранить в PDF</button>
-      <p id="pdf-hint" class="muted">В окне печати выберите «Сохранить как PDF».</p>
+      <p id="pdf-hint" class="muted text-label leading-relaxed text-on-surface-variant">В окне печати выберите «Сохранить как PDF».</p>
       <p id="pdf-error" class="field-error" role="alert" hidden></p>
     </div>
     <noscript><p class="notice storage-error">Чтобы заполнять таблицу и просматривать сохранённые суммы, включите JavaScript в браузере.</p></noscript>
