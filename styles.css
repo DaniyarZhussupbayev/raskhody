@@ -16,19 +16,12 @@
 [hidden] { display: none !important; }
 .print-only { display: none; }
 .report-copy-controls { display: grid; justify-items: start; gap: 10px; margin-top: 20px; }
-.report-copy-controls button { min-height: 48px; max-width: 100%; padding: 10px 18px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: #142b20; font: inherit; font-weight: 600; cursor: pointer; }
-.report-copy-controls button:hover:not(:disabled) { background: #cdf4dc; }
-.report-copy-controls button:focus-visible { outline: 3px solid #b5e9c980; outline-offset: 4px; }
-.report-copy-controls button:disabled { cursor: wait; opacity: .7; }
 .report-copy-status { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .report-copy-status[data-state="success"] { color: var(--accent); }
 .report-copy-status[data-state="error"] { color: var(--error); }
 .page-footer { margin-bottom: 24px; padding: 24px 0 0; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .page-footer .pdf-export { margin-top: 28px; }
 .pdf-export { display: grid; justify-items: center; gap: 12px; margin-top: 24px; text-align: center; }
-.pdf-export button { min-width: 44px; min-height: 48px; max-width: 100%; padding: 12px 24px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: #142b20; font: inherit; font-weight: 600; cursor: pointer; }
-.pdf-export button:hover { background: #cdf4dc; }
-.pdf-export button:focus-visible { outline: 3px solid #b5e9c980; outline-offset: 4px; }
 .notice { margin: 0 0 20px; padding: 14px 16px; border: 1px solid; border-radius: 10px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .storage-error { color: var(--error); border-color: #a47468; background: #3b2927; }
 .month-notice { color: #edd0a5; border-color: #8b7858; background: #342e23; }
