@@ -10,20 +10,20 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main class="page">
-    <header class="page-header">
-      <div>
-        <p class="eyebrow">План на месяц</p>
-        <h1 lang="kk">Отбасылық бюджет</h1>
-        <p class="intro-text" lang="kk">Ай сайынғы шығындар мен кірістерді жоспарлау мен қадағалау</p>
-      </div>
-      <div class="month-picker">
-        <label for="month-label">Месяц</label>
-        <select id="month-label" class="month-select"></select>
-        <p id="print-month" class="print-only"></p>
-      </div>
-    </header>
+  <header class="page page-header">
+    <div>
+      <p class="eyebrow">План на месяц</p>
+      <h1 lang="kk">Отбасылық бюджет</h1>
+      <p class="intro-text" lang="kk">Ай сайынғы шығындар мен кірістерді жоспарлау мен қадағалау</p>
+    </div>
+    <div class="month-picker">
+      <label for="month-label">Месяц</label>
+      <select id="month-label" class="month-select"></select>
+      <p id="print-month" class="print-only"></p>
+    </div>
+  </header>
 
+  <main class="page">
     <p id="print-edit-warning" class="print-only">Перед печатью завершите ввод и исправьте ошибки на странице. После этого откройте печать ещё раз.</p>
 
     <p id="storage-error" class="notice storage-error" role="alert" hidden></p>
@@ -124,7 +124,7 @@
         <span class="row-count">8 статей</span>
       </div>
       <p id="table-scroll-hint" class="scroll-hint">Прокрутите таблицу в сторону →</p>
-      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-title" aria-describedby="table-scroll-hint">
+      <section class="table-scroll" tabindex="0" role="region" aria-labelledby="table-title" aria-describedby="table-scroll-hint">
         <table>
           <caption class="sr-only">Месячные расходы: статья, лимит, потраченная сумма и остаток в тенге, комментарий и доля в общей сумме расходов</caption>
           <colgroup><col class="category-col"><col class="limit-col"><col class="amount-col"><col class="remaining-col"><col class="comment-col"><col class="share-col"></colgroup>
@@ -140,7 +140,7 @@
           </thead>
           <tbody id="expense-rows"></tbody>
         </table>
-      </div>
+      </section>
       <div class="table-footer">
         <p>Целые тенге · 0 — нет расходов · Проценты округлены</p>
         <p id="save-status" role="status" aria-live="polite" data-state="idle">Сохранение при переходе к другому полю</p>
@@ -155,27 +155,27 @@
         <div class="report-comparison-cards">
           <article id="comparison-current-card" class="report-month-card" aria-labelledby="comparison-current-title" aria-describedby="monthly-comparison-scale">
             <h4 id="comparison-current-title"></h4>
-            <div class="month-chart-metric" role="group" aria-labelledby="comparison-current-income-label">
+            <section class="month-chart-metric" role="group" aria-labelledby="comparison-current-income-label">
               <div class="month-chart-label"><span id="comparison-current-income-label">Доходы</span><output id="comparison-current-income" aria-labelledby="comparison-current-title comparison-current-income-label">—</output></div>
               <div class="bar-track" aria-hidden="true"><div id="comparison-current-income-bar" class="bar-fill income-bar"></div></div>
-            </div>
-            <div class="month-chart-metric" role="group" aria-labelledby="comparison-current-expenses-label">
+            </section>
+            <section class="month-chart-metric" role="group" aria-labelledby="comparison-current-expenses-label">
               <div class="month-chart-label"><span id="comparison-current-expenses-label">Расходы</span><output id="comparison-current-expenses" aria-labelledby="comparison-current-title comparison-current-expenses-label">—</output></div>
               <div class="bar-track" aria-hidden="true"><div id="comparison-current-expenses-bar" class="bar-fill expenses-bar"></div></div>
-            </div>
+            </section>
             <p id="comparison-current-result" class="month-chart-result">Результат: —</p>
             <p id="comparison-current-status" class="month-chart-status" role="status" aria-live="polite" aria-atomic="true"></p>
           </article>
           <article id="comparison-previous-card" class="report-month-card" aria-labelledby="comparison-previous-title" aria-describedby="monthly-comparison-scale">
             <h4 id="comparison-previous-title"></h4>
-            <div class="month-chart-metric" role="group" aria-labelledby="comparison-previous-income-label">
+            <section class="month-chart-metric" role="group" aria-labelledby="comparison-previous-income-label">
               <div class="month-chart-label"><span id="comparison-previous-income-label">Доходы</span><output id="comparison-previous-income" aria-labelledby="comparison-previous-title comparison-previous-income-label">—</output></div>
               <div class="bar-track" aria-hidden="true"><div id="comparison-previous-income-bar" class="bar-fill income-bar"></div></div>
-            </div>
-            <div class="month-chart-metric" role="group" aria-labelledby="comparison-previous-expenses-label">
+            </section>
+            <section class="month-chart-metric" role="group" aria-labelledby="comparison-previous-expenses-label">
               <div class="month-chart-label"><span id="comparison-previous-expenses-label">Расходы</span><output id="comparison-previous-expenses" aria-labelledby="comparison-previous-title comparison-previous-expenses-label">—</output></div>
               <div class="bar-track" aria-hidden="true"><div id="comparison-previous-expenses-bar" class="bar-fill expenses-bar"></div></div>
-            </div>
+            </section>
             <p id="comparison-previous-result" class="month-chart-result">Результат: —</p>
             <p id="comparison-previous-status" class="month-chart-status" role="status" aria-live="polite" aria-atomic="true"></p>
           </article>
@@ -186,13 +186,16 @@
         <p id="report-copy-status" class="report-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
       </div>
     </section>
-    <footer class="page-footer">Данные только в этом браузере · Без интернета</footer>
+  </main>
+
+  <footer class="page page-footer">
+    Данные только в этом браузере · Без интернета
     <div class="pdf-export">
       <button id="save-pdf" type="button" aria-describedby="pdf-hint">Сохранить в PDF</button>
       <p id="pdf-hint" class="muted">В окне печати выберите «Сохранить как PDF».</p>
       <p id="pdf-error" class="field-error" role="alert" hidden></p>
     </div>
     <noscript><p class="notice storage-error">Чтобы заполнять таблицу и просматривать сохранённые суммы, включите JavaScript в браузере.</p></noscript>
-  </main>
+  </footer>
 </body>
 </html>
