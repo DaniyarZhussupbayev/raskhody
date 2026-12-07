@@ -829,9 +829,10 @@
       const limitCell = document.createElement("td");
       limitCell.className = "limit-cell border-b border-outline-variant px-6 py-4 align-top";
       const limitMoneyField = document.createElement("div");
-      limitMoneyField.className = "money-field";
+      limitMoneyField.className = "money-field relative min-w-0";
       const limit = document.createElement("input");
       limit.id = `limit-${index}`;
+      limit.className = "block min-h-12 w-full min-w-11 m-0 rounded-sm border border-outline-variant bg-surface-dim px-4 py-2 pr-12 font-sans text-body leading-6 tabular-nums text-on-surface placeholder:text-on-surface-variant hover:border-outline focus-visible:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container aria-[invalid=true]:border-error";
       limit.type = "text";
       limit.inputMode = "numeric";
       limit.autocomplete = "off";
@@ -841,7 +842,7 @@
       limit.setAttribute("aria-labelledby", `${name.id} limit-heading`);
       limit.setAttribute("aria-describedby", `${limit.id}-hint ${limit.id}-error`);
       const limitCurrency = document.createElement("span");
-      limitCurrency.className = "currency";
+      limitCurrency.className = "currency pointer-events-none absolute top-0 right-4 grid h-12 place-items-center text-body text-on-surface-variant";
       limitCurrency.setAttribute("aria-hidden", "true");
       limitCurrency.textContent = "₸";
       limitMoneyField.append(limit, limitCurrency);
@@ -851,7 +852,7 @@
       limitHint.textContent = "Лимит не задан";
       const limitError = document.createElement("p");
       limitError.id = `${limit.id}-error`;
-      limitError.className = "field-error";
+      limitError.className = "field-error mt-2 text-label leading-relaxed text-error break-words";
       limitError.hidden = true;
       const printLimit = document.createElement("p");
       printLimit.className = "print-only print-value print-money";
@@ -860,9 +861,10 @@
       const amountCell = document.createElement("td");
       amountCell.className = "border-b border-outline-variant px-6 py-4 align-top";
       const moneyField = document.createElement("div");
-      moneyField.className = "money-field";
+      moneyField.className = "money-field relative min-w-0";
       const amount = document.createElement("input");
       amount.id = `amount-${index}`;
+      amount.className = "block min-h-12 w-full min-w-11 m-0 rounded-sm border border-outline-variant bg-surface-dim px-4 py-2 pr-12 font-sans text-body leading-6 tabular-nums text-on-surface placeholder:text-on-surface-variant hover:border-outline focus-visible:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container aria-[invalid=true]:border-error";
       amount.type = "text";
       amount.inputMode = "numeric";
       amount.autocomplete = "off";
@@ -872,13 +874,13 @@
       amount.setAttribute("aria-labelledby", `${name.id} amount-heading`);
       amount.setAttribute("aria-describedby", `${amount.id}-error`);
       const currency = document.createElement("span");
-      currency.className = "currency";
+      currency.className = "currency pointer-events-none absolute top-0 right-4 grid h-12 place-items-center text-body text-on-surface-variant";
       currency.setAttribute("aria-hidden", "true");
       currency.textContent = "₸";
       moneyField.append(amount, currency);
       const amountError = document.createElement("p");
       amountError.id = `${amount.id}-error`;
-      amountError.className = "field-error";
+      amountError.className = "field-error mt-2 text-label leading-relaxed text-error break-words";
       amountError.hidden = true;
       amountCell.append(moneyField, amountError);
       const printAmount = document.createElement("p");
@@ -902,6 +904,7 @@
       commentCell.className = "border-b border-outline-variant px-6 py-4 align-top";
       const comment = document.createElement("textarea");
       comment.id = `comment-${index}`;
+      comment.className = "block min-h-12 w-full min-w-11 m-0 resize-y overflow-y-hidden whitespace-pre-wrap break-words rounded-sm border border-outline-variant bg-surface-dim px-4 py-2 font-sans text-body leading-6 text-on-surface placeholder:text-on-surface-variant hover:border-outline focus-visible:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container aria-[invalid=true]:border-error";
       comment.rows = 1;
       comment.placeholder = "Необязательно";
       comment.dataset.budgetField = "comment";
@@ -910,7 +913,7 @@
       comment.setAttribute("aria-describedby", `${comment.id}-error`);
       const commentError = document.createElement("p");
       commentError.id = `${comment.id}-error`;
-      commentError.className = "field-error";
+      commentError.className = "field-error mt-2 text-label leading-relaxed text-error break-words";
       commentError.hidden = true;
       commentCell.append(comment, commentError);
       const printComment = document.createElement("p");

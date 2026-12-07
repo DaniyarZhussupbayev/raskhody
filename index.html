@@ -81,29 +81,29 @@
     <div class="overview grid grid-cols-2 items-stretch gap-6 mb-6 max-[720px]:grid-cols-1 max-[720px]:gap-4">
       <section class="panel income-panel flex min-w-0 flex-col justify-center gap-6 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="income-label">
         <div>
-          <label id="income-label" for="income" lang="kk">Осы айдағы табыс</label>
+          <label id="income-label" class="mb-2 block text-title font-semibold leading-tight text-on-surface" for="income" lang="kk">Осы айдағы табыс</label>
           <p id="income-hint" class="muted text-label leading-relaxed text-on-surface-variant">Доход за месяц, в тенге</p>
         </div>
-        <div class="income-field">
-          <div class="money-field">
-            <input id="income" data-budget-field="income" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 150 000" aria-describedby="income-hint income-error">
-            <span class="currency" aria-hidden="true">₸</span>
+        <div class="income-field w-full max-w-[360px]">
+          <div class="money-field relative min-w-0">
+            <input id="income" class="block min-h-12 w-full min-w-11 m-0 rounded-sm border border-outline-variant bg-surface-dim px-4 py-2 pr-12 font-sans text-body leading-6 tabular-nums text-on-surface placeholder:text-on-surface-variant hover:border-outline focus-visible:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container aria-[invalid=true]:border-error" data-budget-field="income" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 150 000" aria-describedby="income-hint income-error">
+            <span class="currency pointer-events-none absolute top-0 right-4 grid h-12 place-items-center text-body text-on-surface-variant" aria-hidden="true">₸</span>
           </div>
-          <p id="income-error" class="field-error" hidden></p>
+          <p id="income-error" class="field-error mt-2 text-label leading-relaxed text-error break-words" hidden></p>
           <p id="print-income" class="print-only print-value"></p>
         </div>
       </section>
       <section class="panel income-panel flex min-w-0 flex-col justify-center gap-6 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="additional-income-label">
         <div>
-          <label id="additional-income-label" for="additional-income" lang="kk">Қосымша табыс</label>
+          <label id="additional-income-label" class="mb-2 block text-title font-semibold leading-tight text-on-surface" for="additional-income" lang="kk">Қосымша табыс</label>
           <p id="additional-income-hint" class="muted text-label leading-relaxed text-on-surface-variant">Дополнительный доход, в тенге</p>
         </div>
-        <div class="income-field">
-          <div class="money-field">
-            <input id="additional-income" data-budget-field="additionalIncome" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 20 000" aria-describedby="additional-income-hint additional-income-error">
-            <span class="currency" aria-hidden="true">₸</span>
+        <div class="income-field w-full max-w-[360px]">
+          <div class="money-field relative min-w-0">
+            <input id="additional-income" class="block min-h-12 w-full min-w-11 m-0 rounded-sm border border-outline-variant bg-surface-dim px-4 py-2 pr-12 font-sans text-body leading-6 tabular-nums text-on-surface placeholder:text-on-surface-variant hover:border-outline focus-visible:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container aria-[invalid=true]:border-error" data-budget-field="additionalIncome" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 20 000" aria-describedby="additional-income-hint additional-income-error">
+            <span class="currency pointer-events-none absolute top-0 right-4 grid h-12 place-items-center text-body text-on-surface-variant" aria-hidden="true">₸</span>
           </div>
-          <p id="additional-income-error" class="field-error" hidden></p>
+          <p id="additional-income-error" class="field-error mt-2 text-label leading-relaxed text-error break-words" hidden></p>
           <p id="print-additional-income" class="print-only print-value"></p>
         </div>
       </section>
@@ -256,7 +256,7 @@
     <div class="pdf-export">
       <button id="save-pdf" type="button" aria-describedby="pdf-hint">Сохранить в PDF</button>
       <p id="pdf-hint" class="muted text-label leading-relaxed text-on-surface-variant">В окне печати выберите «Сохранить как PDF».</p>
-      <p id="pdf-error" class="field-error" role="alert" hidden></p>
+      <p id="pdf-error" class="field-error mt-2 text-label leading-relaxed text-error break-words" role="alert" hidden></p>
     </div>
     <noscript><p class="notice storage-error">Чтобы заполнять таблицу и просматривать сохранённые суммы, включите JavaScript в браузере.</p></noscript>
   </footer>
