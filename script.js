@@ -676,8 +676,9 @@
     try {
       // Читаем месяц заново, чтобы не затереть правки других строк из другой вкладки.
       const current = readBudget(visibleMonth, true);
-      latest = current.data;
-      budget = latest;
+      budget = current.data;
+      // Проверяем и сохраняем отдельную копию: отказ не меняет данные расчётов.
+      latest = { ...budget, rows: budget.rows.map(row => ({ ...row })) };
       currentRecordExists = current.exists;
       loaded = true;
       currentReadFailed = false;
@@ -841,6 +842,10 @@
       limit.dataset.row = String(index);
       limit.setAttribute("aria-labelledby", `${name.id} limit-heading`);
       limit.setAttribute("aria-describedby", `${limit.id}-hint ${limit.id}-error`);
+      const limitLabel = document.createElement("label");
+      limitLabel.htmlFor = limit.id;
+      limitLabel.className = "sr-only";
+      limitLabel.textContent = `${category}: лимит`;
       const limitCurrency = document.createElement("span");
       limitCurrency.className = "currency pointer-events-none absolute top-0 right-4 grid h-12 place-items-center text-body text-on-surface-variant";
       limitCurrency.setAttribute("aria-hidden", "true");
@@ -856,7 +861,7 @@
       limitError.hidden = true;
       const printLimit = document.createElement("p");
       printLimit.className = "print-only print-value print-money";
-      limitCell.append(limitMoneyField, limitError, printLimit);
+      limitCell.append(limitLabel, limitMoneyField, limitError, printLimit);
 
       const amountCell = document.createElement("td");
       amountCell.className = "border-b border-outline-variant px-6 py-4 align-top";
@@ -873,6 +878,10 @@
       amount.dataset.row = String(index);
       amount.setAttribute("aria-labelledby", `${name.id} amount-heading`);
       amount.setAttribute("aria-describedby", `${amount.id}-error`);
+      const amountLabel = document.createElement("label");
+      amountLabel.htmlFor = amount.id;
+      amountLabel.className = "sr-only";
+      amountLabel.textContent = `${category}: сумма`;
       const currency = document.createElement("span");
       currency.className = "currency pointer-events-none absolute top-0 right-4 grid h-12 place-items-center text-body text-on-surface-variant";
       currency.setAttribute("aria-hidden", "true");
@@ -882,7 +891,7 @@
       amountError.id = `${amount.id}-error`;
       amountError.className = "field-error mt-2 text-label leading-relaxed text-error break-words";
       amountError.hidden = true;
-      amountCell.append(moneyField, amountError);
+      amountCell.append(amountLabel, moneyField, amountError);
       const printAmount = document.createElement("p");
       printAmount.className = "print-only print-value print-money";
       amountCell.append(printAmount);
@@ -911,11 +920,15 @@
       comment.dataset.row = String(index);
       comment.setAttribute("aria-labelledby", `${name.id} comment-heading`);
       comment.setAttribute("aria-describedby", `${comment.id}-error`);
+      const commentLabel = document.createElement("label");
+      commentLabel.htmlFor = comment.id;
+      commentLabel.className = "sr-only";
+      commentLabel.textContent = `${category}: комментарий`;
       const commentError = document.createElement("p");
       commentError.id = `${comment.id}-error`;
       commentError.className = "field-error mt-2 text-label leading-relaxed text-error break-words";
       commentError.hidden = true;
-      commentCell.append(comment, commentError);
+      commentCell.append(commentLabel, comment, commentError);
       const printComment = document.createElement("p");
       printComment.className = "print-only print-value";
       commentCell.append(printComment);
