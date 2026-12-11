@@ -173,7 +173,7 @@
         <span class="row-count shrink-0 rounded-sm border border-outline-variant bg-surface-container-high px-3 py-2 text-label text-on-surface-variant max-[400px]:hidden">8 статей</span>
       </div>
       <p id="table-scroll-hint" class="scroll-hint hidden px-6 pb-4 text-label leading-relaxed text-on-surface-variant max-[1401px]:block">Прокрутите таблицу в сторону →</p>
-      <section class="table-scroll max-w-full overflow-x-auto [scrollbar-color:var(--color-outline)_var(--color-surface-dim)] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-outline" tabindex="0" role="region" aria-labelledby="table-title" aria-describedby="table-scroll-hint">
+      <section class="table-scroll max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [scrollbar-color:var(--color-outline)_var(--color-surface-dim)] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-outline" tabindex="0" role="region" aria-labelledby="table-title" aria-describedby="table-scroll-hint">
         <table class="w-full min-w-[1320px] table-fixed border-collapse">
           <caption class="sr-only">Месячные расходы: статья, лимит, потраченная сумма и остаток в тенге, комментарий и доля в общей сумме расходов</caption>
           <colgroup><col class="category-col w-[17%]"><col class="limit-col w-[19%]"><col class="amount-col w-[19%]"><col class="remaining-col w-[18%]"><col class="comment-col w-[20%]"><col class="share-col w-[7%]"></colgroup>
@@ -195,7 +195,7 @@
         <p id="save-status" class="m-0 text-right text-label leading-relaxed text-on-surface-variant max-[720px]:text-left data-[state=saved]:text-secondary data-[state=pending]:text-tertiary data-[state=error]:text-error" role="status" aria-live="polite" data-state="idle">Сохранение при переходе к другому полю</p>
       </div>
     </section>
-    <section class="panel report-panel mt-6 min-w-0 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="monthly-report-title">
+    <section class="panel report-panel mx-auto mt-6 min-w-0 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6 lg:max-w-5xl" aria-labelledby="monthly-report-title">
       <h2 id="monthly-report-title" class="m-0 mb-4 text-title font-semibold tracking-[-0.015em]">Отчёт за месяц</h2>
       <p id="monthly-report-text" class="report-text m-0 whitespace-pre-wrap break-words leading-relaxed text-on-surface" role="status" aria-live="polite" aria-atomic="true"></p>
       <section id="monthly-comparison-chart" class="report-comparison mt-6 min-w-0 border-t border-outline-variant pt-6" aria-labelledby="monthly-comparison-title">
@@ -230,12 +230,12 @@
           </article>
         </div>
       </section>
-      <div class="report-copy-controls">
+      <div class="report-copy-controls mt-6 grid justify-items-start gap-3">
         <button id="copy-monthly-report" class="inline-flex min-h-12 min-w-11 max-w-full cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-6 py-3 font-sans text-body font-semibold text-on-primary shadow-level-1 transition-colors hover:bg-primary-container focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container disabled:cursor-wait disabled:opacity-70" type="button" aria-describedby="report-copy-status">Скопировать отчёт</button>
-        <p id="report-copy-status" class="report-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p id="report-copy-status" class="report-copy-status m-0 break-words text-label leading-relaxed text-on-surface-variant data-[state=success]:text-secondary data-[state=error]:text-error" role="status" aria-live="polite" aria-atomic="true"></p>
       </div>
     </section>
-    <section class="panel about-panel mt-6 min-w-0 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="about-title">
+    <section class="panel about-panel mx-auto mt-6 min-w-0 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6 lg:max-w-5xl" aria-labelledby="about-title">
       <h2 id="about-title" class="m-0 mb-4 text-title font-semibold tracking-[-0.015em]">О проекте</h2>
       <p class="m-0 text-body leading-relaxed text-on-surface">Эта страница создана для семей, которые хотят планировать расходы на месяц, учитывать доходы и понимать, сколько денег остаётся.</p>
       <ul class="about-features mt-4 grid gap-2 pl-6 text-body leading-relaxed text-on-surface">
@@ -251,9 +251,9 @@
     </section>
   </main>
 
-  <footer class="page page-footer mx-auto w-[calc(100%_-_2rem)] max-w-[85rem] md:w-[calc(100%_-_4rem)]">
+  <footer class="page page-footer mx-auto mb-6 w-[calc(100%_-_2rem)] max-w-[85rem] pt-6 text-center text-label leading-relaxed text-on-surface-variant md:w-[calc(100%_-_4rem)] lg:max-w-5xl">
     Данные только в этом браузере · Без интернета
-    <div class="pdf-export">
+    <div class="pdf-export mt-6 grid justify-items-center gap-3 text-center">
       <button id="save-pdf" class="inline-flex min-h-12 min-w-11 max-w-full cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-6 py-3 font-sans text-body font-semibold text-on-primary shadow-level-1 transition-colors hover:bg-primary-container focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container" type="button" aria-describedby="pdf-hint">Сохранить в PDF</button>
       <p id="pdf-hint" class="muted text-label leading-relaxed text-on-surface-variant">В окне печати выберите «Сохранить как PDF».</p>
       <p id="pdf-error" class="field-error mt-2 text-label leading-relaxed text-error break-words" role="alert" hidden></p>
