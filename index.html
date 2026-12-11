@@ -78,7 +78,7 @@
     <p id="storage-error" class="notice storage-error" role="alert" hidden></p>
     <p id="month-notice" class="notice month-notice" role="status" hidden></p>
 
-    <div class="overview grid grid-cols-2 items-stretch gap-6 mb-6 max-[720px]:grid-cols-1 max-[720px]:gap-4">
+    <div class="overview grid grid-cols-1 items-stretch gap-4 mb-6 md:grid-cols-2 md:gap-6">
       <section class="panel income-panel flex min-w-0 flex-col justify-center gap-6 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="income-label">
         <div>
           <label id="income-label" class="mb-2 block text-title font-semibold leading-tight text-on-surface" for="income" lang="kk">Осы айдағы табыс</label>
@@ -112,15 +112,15 @@
     <section class="panel comparison-panel mb-6 min-w-0 rounded-md border border-outline-variant bg-surface-container shadow-level-1 p-6" aria-labelledby="comparison-title">
       <h2 id="comparison-title" class="m-0 mb-2 text-title font-semibold tracking-[-0.015em]">Доходы и расходы</h2>
       <p class="muted text-label leading-relaxed text-on-surface-variant">Сравнение за выбранный месяц</p>
-      <div class="comparison-values mt-6 grid gap-6" aria-live="polite" aria-atomic="true">
-        <div class="chart-row">
+      <div class="comparison-values mt-6 grid grid-cols-1 gap-6 md:grid-cols-2" aria-live="polite" aria-atomic="true">
+        <div class="chart-row min-w-0">
           <div class="chart-label mb-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-body text-on-surface">
             <span id="total-income-label">Доходы</span>
             <output id="total-income" class="money whitespace-normal break-words tabular-nums text-title font-semibold" aria-labelledby="total-income-label">0 ₸</output>
           </div>
           <div class="bar-track h-3.5 overflow-hidden rounded-sm bg-surface-dim" aria-hidden="true"><div id="income-bar" class="bar-fill income-bar h-full w-0 rounded-sm bg-secondary"></div></div>
         </div>
-        <div class="chart-row">
+        <div class="chart-row min-w-0">
           <div class="chart-label mb-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-body text-on-surface">
             <span id="total-expenses-label">Расходы</span>
             <output id="total-expenses" class="money whitespace-normal break-words tabular-nums text-title font-semibold" aria-labelledby="total-expenses-label">0 ₸</output>
@@ -139,7 +139,7 @@
         <h2 id="budget-title" class="m-0 text-title font-semibold tracking-[-0.015em]">Бюджет месяца</h2>
         <p id="budget-coverage" class="muted text-label leading-relaxed text-on-surface-variant">Лимиты: —</p>
       </div>
-      <dl class="budget-values mt-6 grid grid-cols-3 gap-6 max-[720px]:grid-cols-1">
+      <dl class="budget-values mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
         <div class="min-w-0 border-t border-outline-variant pt-4">
           <dt id="budget-limit-label" class="text-body leading-relaxed text-on-surface-variant">Бюджет</dt>
           <dd class="mt-2"><output id="budget-limit" class="money whitespace-normal break-words tabular-nums text-title font-semibold leading-normal group-data-[state=unplanned]/budget:text-on-surface-variant group-data-[state=unavailable]/budget:text-on-surface-variant" aria-labelledby="budget-title budget-limit-label">—</output></dd>
@@ -158,7 +158,7 @@
     </section>
 
     <section class="panel table-panel min-w-0 overflow-hidden rounded-md border border-outline-variant bg-surface-container shadow-level-1" aria-labelledby="table-title">
-      <section class="summary grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-6 border-b border-outline p-6 bg-primary-container text-on-primary-container max-[720px]:grid-cols-1 max-[720px]:gap-4" aria-labelledby="summary-title">
+      <section class="summary grid min-w-0 grid-cols-1 items-center gap-4 border-b border-outline p-6 bg-primary-container text-on-primary-container md:grid-cols-[minmax(0,1fr)_auto] md:gap-6" aria-labelledby="summary-title">
         <div>
           <h2 id="summary-title" class="m-0 text-body font-medium leading-relaxed" lang="kk">Ағымдағы айдағы жиынтық</h2>
           <p class="summary-hint mt-2 text-label leading-normal text-on-primary-container">Расходы по всем статьям</p>
@@ -201,7 +201,7 @@
       <section id="monthly-comparison-chart" class="report-comparison mt-6 min-w-0 border-t border-outline-variant pt-6" aria-labelledby="monthly-comparison-title">
         <h3 id="monthly-comparison-title" class="m-0 mb-2 text-title font-semibold">Сравнение месяцев</h3>
         <p id="monthly-comparison-scale" class="muted text-label leading-relaxed text-on-surface-variant">Доходы и расходы выбранного и предыдущего календарного месяца. Длина полос показана по общей шкале.</p>
-        <div class="report-comparison-cards mt-4 grid grid-cols-2 gap-4 max-[720px]:grid-cols-1">
+        <div class="report-comparison-cards mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <article id="comparison-current-card" class="report-month-card min-w-0 rounded-md border border-outline-variant bg-surface-container-low p-4" aria-labelledby="comparison-current-title" aria-describedby="monthly-comparison-scale">
             <h4 id="comparison-current-title" class="m-0 mb-4 text-body font-semibold leading-relaxed capitalize break-words"></h4>
             <section class="month-chart-metric mt-4 min-w-0" role="group" aria-labelledby="comparison-current-income-label">
