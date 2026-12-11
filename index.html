@@ -59,20 +59,20 @@
   <script src="script.js" defer></script>
 </head>
 <body class="flow-root m-0 min-h-screen bg-surface-dim font-sans text-on-surface antialiased">
-  <header class="page page-header mx-auto mb-6 mt-6 flex w-[calc(100%_-_2rem)] max-w-[85rem] flex-col items-start gap-6 min-[721px]:mb-8 min-[721px]:mt-12 min-[721px]:w-[calc(100%_-_4rem)] min-[721px]:flex-row min-[721px]:items-center min-[721px]:justify-between min-[721px]:gap-8">
+  <header class="page page-header mx-auto mb-6 mt-6 flex w-[calc(100%_-_2rem)] max-w-[85rem] flex-col items-start gap-6 md:mb-8 md:mt-12 md:w-[calc(100%_-_4rem)] md:flex-row md:items-center md:justify-between md:gap-8">
     <div>
       <p class="eyebrow mb-4 mt-0 text-label font-semibold tracking-[0.06em] text-on-primary-container">План на месяц</p>
       <h1 class="m-0 text-display font-semibold leading-tight tracking-tight text-on-surface" lang="kk">Отбасылық бюджет</h1>
       <p class="intro-text mt-4 max-w-[41.25rem] text-body leading-relaxed text-on-surface-variant" lang="kk">Ай сайынғы шығындар мен кірістерді жоспарлау мен қадағалау</p>
     </div>
-    <div class="month-picker grid w-full max-w-full min-w-0 shrink-0 gap-2 min-[721px]:w-auto">
+    <div class="month-picker grid w-full max-w-full min-w-0 shrink-0 gap-2 md:w-auto">
       <label class="text-label text-on-surface-variant" for="month-label">Месяц</label>
       <select id="month-label" class="month-select block min-h-12 w-full min-w-11 rounded-sm border border-outline-variant bg-surface-container-high px-3 py-3 font-sans text-body text-on-surface hover:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container"></select>
       <p id="print-month" class="print-only"></p>
     </div>
   </header>
 
-  <main class="page mx-auto w-[calc(100%_-_2rem)] max-w-[85rem] min-[721px]:w-[calc(100%_-_4rem)]">
+  <main class="page mx-auto w-[calc(100%_-_2rem)] max-w-[85rem] md:w-[calc(100%_-_4rem)]">
     <p id="print-edit-warning" class="print-only">Перед печатью завершите ввод и исправьте ошибки на странице. После этого откройте печать ещё раз.</p>
 
     <p id="storage-error" class="notice storage-error" role="alert" hidden></p>
@@ -251,7 +251,7 @@
     </section>
   </main>
 
-  <footer class="page page-footer mx-auto w-[calc(100%_-_2rem)] max-w-[85rem] min-[721px]:w-[calc(100%_-_4rem)]">
+  <footer class="page page-footer mx-auto w-[calc(100%_-_2rem)] max-w-[85rem] md:w-[calc(100%_-_4rem)]">
     Данные только в этом браузере · Без интернета
     <div class="pdf-export">
       <button id="save-pdf" class="inline-flex min-h-12 min-w-11 max-w-full cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-6 py-3 font-sans text-body font-semibold text-on-primary shadow-level-1 transition-colors hover:bg-primary-container focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container" type="button" aria-describedby="pdf-hint">Сохранить в PDF</button>

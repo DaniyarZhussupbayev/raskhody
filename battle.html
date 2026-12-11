@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffecde">
+  <title>Вечер вёрстки</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-page: #ffecde;
+      --color-primary: #5035f5;
+      --color-on-primary: #ffffff;
+      --color-surface: #ffffff;
+      --color-on-surface: #1b1b3b;
+      --color-on-surface-variant: #4f4e63;
+      --color-outline: #d5d8e1;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --text-display: 2.25rem;
+      --text-title: 1.25rem;
+      --text-body: 0.875rem;
+      --text-label: 0.75rem;
+
+      --radius-sm: 8px;
+      --radius-2xl: 28px;
+      --shadow-level-1: 0 1px 2px rgb(27 27 59 / 0.12), 0 2px 6px rgb(27 27 59 / 0.08);
+    }
+  </style>
+</head>
+<body class="m-0 grid min-h-screen place-items-center bg-page p-6 font-sans text-on-surface antialiased">
+  <main class="grid w-full place-items-center">
+    <article class="grid h-[227px] w-full max-w-[610px] grid-cols-[203px_minmax(0,1fr)] grid-rows-1 overflow-hidden rounded-2xl border border-outline bg-surface shadow-level-1 max-[600px]:h-[270px] max-[600px]:w-[min(100%,192px)] max-[600px]:grid-cols-1 max-[600px]:grid-rows-[87px_minmax(0,1fr)]" aria-labelledby="event-title">
+      <section class="flex flex-col items-center justify-center bg-primary text-center text-on-primary" aria-label="Дата встречи">
+        <time class="flex flex-col items-center leading-none" datetime="2026-12-04">
+          <span class="text-display font-semibold tracking-tight">04</span>
+          <span class="mt-2 text-label font-medium uppercase">декабря</span>
+        </time>
+      </section>
+
+      <section class="flex min-w-0 flex-col items-start justify-center bg-surface px-8 py-6 max-[600px]:px-2.5 max-[600px]:pb-5 max-[600px]:pt-4" aria-labelledby="event-title">
+        <h1 id="event-title" class="m-0 text-title font-semibold leading-tight">Вечер вёрстки</h1>
+        <p class="mb-0 mt-3 max-w-prose text-body leading-[1.25] text-on-surface-variant max-[600px]:mt-3 max-[600px]:text-label max-[600px]:leading-[1.15]">Собираем страницы с ИИ и проверяем их на телефоне, планшете и компьютере.</p>
+        <button class="mt-8 inline-flex min-h-11 w-[130px] cursor-pointer items-center justify-center rounded-sm bg-primary px-4 py-2 text-body font-semibold text-on-primary transition-colors hover:brightness-110 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary max-[600px]:mt-auto max-[600px]:w-full max-[600px]:text-label" type="button">Записаться</button>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
