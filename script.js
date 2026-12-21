@@ -118,15 +118,28 @@
     return !Number.isNaN(amount) && isAmount(amount) ? amount : null;
   }
 
-  // Выбирает подсказку для неверно введённой суммы расхода.
+  // Проверяет запись и допустимый диапазон изменённой суммы расхода.
   function getExpenseAmountError(value) {
     const text = value.trim();
     if (text === "") {
       return "Введите сумму";
-    } else if (/^-(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(text)) {
-      return "Введите сумму не меньше 0";
-    } else {
+    } else if (/[,.]/.test(text)) {
+      return "Введите сумму в целых тенге, например 5 000";
+    } else if (!/^-?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(text)) {
       return "Введите сумму числом, например 5 000";
+    }
+
+    const amount = Number(text.replace(/[ \u00a0\u202f]/g, ""));
+    if (Number.isNaN(amount)) {
+      return "Введите сумму числом, например 5 000";
+    } else if (text.startsWith("-")) {
+      return "Введите сумму не меньше 0";
+    } else if (amount > 10_000_000) {
+      return "Сумма не должна превышать 10 000 000 ₸";
+    } else if (!Number.isSafeInteger(amount)) {
+      return "Введите сумму числом, например 5 000";
+    } else {
+      return "";
     }
   }
 
@@ -714,6 +727,7 @@
     const limitField = kind === "limit" ? rowFields[index].limit : null;
     const amountField = incomeField || limitField || rowFields[index].amount;
     const amount = kind === "comment" ? latest.rows[index].amount : parseAmount(amountField.value);
+    const expenseAmountError = kind === "amount" ? getExpenseAmountError(amountField.value) : "";
     if (kind === "comment" && amount === null && !field.value.trim()) {
       dirtyFields.delete(field);
       field.value = "";
@@ -723,9 +737,9 @@
       updateSaveStatus();
       return;
     }
-    if (amount === null) {
+    if (amount === null || expenseAmountError) {
       if (kind === "amount") {
-        setFieldError(amountField, getExpenseAmountError(amountField.value));
+        setFieldError(amountField, expenseAmountError);
       } else {
         setFieldError(amountField, limitField
           ? "Введите целый лимит от 0 до 9 007 199 254 740 991 ₸. Например, 15 000."
