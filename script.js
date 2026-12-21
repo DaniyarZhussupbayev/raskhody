@@ -110,11 +110,24 @@
     return Number.isSafeInteger(value) && value >= 0;
   }
 
+  // Преобразует корректную запись суммы в целое число тенге.
   function parseAmount(value) {
     const text = value.trim();
     if (!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(text)) return null;
     const amount = Number(text.replace(/[ \u00a0\u202f]/g, ""));
-    return isAmount(amount) ? amount : null;
+    return !Number.isNaN(amount) && isAmount(amount) ? amount : null;
+  }
+
+  // Выбирает подсказку для неверно введённой суммы расхода.
+  function getExpenseAmountError(value) {
+    const text = value.trim();
+    if (text === "") {
+      return "Введите сумму";
+    } else if (/^-(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(text)) {
+      return "Введите сумму не меньше 0";
+    } else {
+      return "Введите сумму числом, например 5 000";
+    }
   }
 
   function formatNumber(value) {
@@ -672,6 +685,7 @@
     }
   }
 
+  // Проверяет изменённое поле и сохраняет его без подмены прежних расчётов при ошибке.
   function commitField(field) {
     if (!dirtyFields.has(field)) return;
     let latest;
@@ -710,9 +724,13 @@
       return;
     }
     if (amount === null) {
-      setFieldError(amountField, limitField
-        ? "Введите целый лимит от 0 до 9 007 199 254 740 991 ₸. Например, 15 000."
-        : "Введите целую сумму от 0 до 9 007 199 254 740 991 ₸. Например, 5 000. Чтобы убрать сумму, укажите 0.");
+      if (kind === "amount") {
+        setFieldError(amountField, getExpenseAmountError(amountField.value));
+      } else {
+        setFieldError(amountField, limitField
+          ? "Введите целый лимит от 0 до 9 007 199 254 740 991 ₸. Например, 15 000."
+          : "Введите целую сумму от 0 до 9 007 199 254 740 991 ₸. Например, 5 000. Чтобы убрать сумму, укажите 0.");
+      }
       if (kind === "comment") setFieldError(field, "Сначала укажите корректную сумму этой строки; можно 0.");
       updateSaveStatus();
       return;
@@ -780,6 +798,7 @@
     updateSaveStatus(true);
   }
 
+  // Подключает автосохранение и сохраняет фокус при ошибке суммы после Enter.
   function bindField(field) {
     field.addEventListener("focus", () => {
       // Переход в следующее поле после сохранения может открыть уже новый месяц.
@@ -802,6 +821,13 @@
       field.addEventListener("keydown", event => {
         if (event.key === "Enter") {
           event.preventDefault();
+          if (field.dataset.budgetField === "amount") {
+            commitField(field);
+            if (dirtyFields.has(field)) {
+              field.focus();
+              return;
+            }
+          }
           field.blur();
         }
       });
