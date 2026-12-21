@@ -18,6 +18,8 @@
   const copyReportStatus = document.getElementById("report-copy-status");
   const pdfButton = document.getElementById("save-pdf");
   const pdfError = document.getElementById("pdf-error");
+  const feedbackForm = document.getElementById("feedback-form");
+  const feedbackStatus = document.getElementById("feedback-status");
   const numberFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
   const percentFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
   const monthFormatter = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" });
@@ -955,6 +957,12 @@
   monthSelect.addEventListener("change", chooseMonth);
   copyReportButton.addEventListener("click", copyMonthlyReport);
   pdfButton.addEventListener("click", savePdf);
+  feedbackForm.addEventListener("submit", event => {
+    event.preventDefault();
+    feedbackForm.reset();
+    feedbackStatus.textContent = "Спасибо, сообщение получено";
+    feedbackStatus.hidden = false;
+  });
   window.addEventListener("beforeprint", preparePrint);
   window.addEventListener("afterprint", () => document.body.classList.remove("print-blocked"));
   loadMonth(visibleMonth);

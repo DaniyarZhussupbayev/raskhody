@@ -259,6 +259,29 @@
       <p id="pdf-hint" class="muted text-label leading-relaxed text-on-surface-variant">В окне печати выберите «Сохранить как PDF».</p>
       <p id="pdf-error" class="field-error mt-2 text-label leading-relaxed text-error break-words" role="alert" hidden></p>
     </div>
+    <section class="panel mt-6 min-w-0 rounded-md border border-outline-variant bg-surface-container p-6 text-left text-on-surface shadow-level-1" aria-labelledby="feedback-title">
+      <h2 id="feedback-title" class="m-0 mb-6 text-title font-semibold">Обратная связь</h2>
+      <form id="feedback-form" class="grid justify-items-start gap-4" novalidate>
+        <label class="block w-full text-body" for="feedback-name">
+          <span class="mb-2 block">Имя</span>
+          <input id="feedback-name" class="block min-h-12 w-full min-w-11 rounded-sm border border-outline-variant bg-surface-dim px-4 py-2 font-sans text-body leading-6 text-on-surface hover:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container" name="name" type="text" autocomplete="name">
+        </label>
+        <label class="block w-full text-body" for="feedback-email">
+          <span class="mb-2 block">E-mail</span>
+          <input id="feedback-email" class="block min-h-12 w-full min-w-11 rounded-sm border border-outline-variant bg-surface-dim px-4 py-2 font-sans text-body leading-6 text-on-surface hover:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container" name="email" type="email" autocomplete="email">
+        </label>
+        <label class="block w-full text-body" for="feedback-phone">
+          <span class="mb-2 block">Номер</span>
+          <input id="feedback-phone" class="block min-h-12 w-full min-w-11 rounded-sm border border-outline-variant bg-surface-dim px-4 py-2 font-sans text-body leading-6 text-on-surface hover:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container" name="phone" type="tel" autocomplete="tel">
+        </label>
+        <label class="block w-full text-body" for="feedback-message">
+          <span class="mb-2 block">Сообщение</span>
+          <textarea id="feedback-message" class="block min-h-12 w-full min-w-11 rounded-sm border border-outline-variant bg-surface-dim px-4 py-2 font-sans text-body leading-6 text-on-surface hover:border-outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container resize-y" name="message" rows="4"></textarea>
+        </label>
+        <button class="inline-flex min-h-12 min-w-11 max-w-full cursor-pointer items-center justify-center rounded-md border border-primary bg-primary px-6 py-3 font-sans text-body font-semibold text-on-primary shadow-level-1 transition-colors hover:bg-primary-container focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-primary-container" type="submit">Отправить</button>
+      </form>
+      <p id="feedback-status" class="m-0 mt-4 text-body leading-relaxed text-secondary" role="status" hidden></p>
+    </section>
     <noscript><p class="notice storage-error">Чтобы заполнять таблицу и просматривать сохранённые суммы, включите JavaScript в браузере.</p></noscript>
   </footer>
 </body>
